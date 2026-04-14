@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'screens/main_map/main_map_screen.dart'; // استيراد الشاشة الرئيسية الجديدة
+import 'screens/no_internet_screen.dart';
+import 'widgets/connectivity_wrapper.dart';
 import 'repositories/transport_repository.dart';
 import 'services/tracking_service.dart';
 
@@ -28,7 +30,10 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Bus Tracking App',
         theme: ThemeData(primarySwatch: Colors.blue),
-        home: const MainMapScreen(), // تعيين MainMapScreen كشاشة رئيسية
+        home: ConnectivityWrapper(
+          noInternetScreen: (onRetry) => NoInternetScreen(onRetry: onRetry),
+          child: const MainMapScreen(),
+        ), // تعيين MainMapScreen مع فحص الاتصال
       ),
     );
   }

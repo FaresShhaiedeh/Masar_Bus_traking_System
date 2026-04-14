@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../../utils/custom_snackbar.dart';
 // ignore: unnecessary_import
 import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
 import 'package:latlong2/latlong.dart';
@@ -76,11 +78,20 @@ class _MainMapScreenState extends State<MainMapScreen>
   String? _selectedLineId; // For filtering by specific line
   bool _awaitingLineFit = false;
   bool _hasCenteredOnUser = false;
+  
+  // Animation controller for map transitions
+  AnimationController? _mapAnimationController;
 
   @override
   void initState() {
     super.initState();
     _repository = Provider.of<TransportRepository>(context, listen: false);
+    
+    // Initialize animation controller for smooth map transitions
+    _mapAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
 
     // تطبيق فلتر الخط إذا تم تمريره
     _selectedLineId = widget.filterByLineId;
@@ -161,14 +172,7 @@ class _MainMapScreenState extends State<MainMapScreen>
     _proximitySubscription = _repository.busStopProximityStream.listen((event) {
       if (mounted) {
         final message = event['message'] as String;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message, style: const TextStyle(fontSize: 16)),
-            backgroundColor: Colors.green[700],
-            duration: const Duration(seconds: 4),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        CustomSnackBar.success(context, message, duration: const Duration(seconds: 4));
       }
     });
 
@@ -195,6 +199,8 @@ class _MainMapScreenState extends State<MainMapScreen>
 
   @override
   void dispose() {
+    _hideModernLoadingOverlay(); // إزالة الـ overlay إذا كان موجوداً
+    _mapAnimationController?.dispose();
     _mapController.dispose();
     _stopsSubscription?.cancel();
     _busesSubscription?.cancel();
@@ -270,7 +276,7 @@ class _MainMapScreenState extends State<MainMapScreen>
     if (busIndex == -1) return;
 
     final bus = _buses[busIndex];
-    _mapController.move(bus.position, 16.0);
+    _animatedMapMove(bus.position, 16.0);
     _onBusMarkerTapped(bus);
   }
 
@@ -1536,20 +1542,19 @@ class _MainMapScreenState extends State<MainMapScreen>
 
   Future<void> _centerOnUserLocation() async {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('جاري تحديد موقعك...'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    HapticFeedback.lightImpact();
+    CustomSnackBar.loading(context, 'جاري تحديد موقعك...');
     try {
       final position = await _determinePosition();
-      _mapController.move(LatLng(position.latitude, position.longitude), 15.0);
+      _animatedMapMove(LatLng(position.latitude, position.longitude), 15.0);
+      if (mounted) {
+        HapticFeedback.lightImpact();
+        CustomSnackBar.success(context, 'تم تحديد موقعك بنجاح');
+      }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('لا يمكن تحديد الموقع: ${e.toString()}')),
-      );
+      HapticFeedback.heavyImpact();
+      CustomSnackBar.error(context, 'لا يمكن تحديد الموقع: ${e.toString()}');
     }
   }
 
@@ -1724,79 +1729,81 @@ class _MainMapScreenState extends State<MainMapScreen>
     final busesCount = _buses.where((b) => b.lineId == _selectedLineId).length;
 
     return Positioned(
-      top: 70,
-      left: 16,
-      right: 16,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF2C3E50), Color(0xFF34495E)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2C3E50).withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+      top: 0,
+      left: 0,
+      right: 0,
+      child: SafeArea(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF2C3E50), Color(0xFF34495E)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // أيقونة الخط
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2C3E50).withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-              child: const Icon(Icons.route, color: Colors.white, size: 20),
-            ),
-            const SizedBox(width: 12),
-            // معلومات الخط
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    lineName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+            ],
+          ),
+          child: Row(
+            children: [
+              // أيقونة الخط
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.route, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              // معلومات الخط
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      lineName,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.directions_bus,
-                        color: Colors.white.withValues(alpha: 0.8),
-                        size: 12,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$busesCount باص',
-                        style: TextStyle(
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.directions_bus,
                           color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 11,
+                          size: 12,
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Icon(
-                        Icons.place,
-                        color: Colors.white.withValues(alpha: 0.8),
-                        size: 12,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$stopsCount محطة',
-                        style: TextStyle(
+                        const SizedBox(width: 4),
+                        Text(
+                          '$busesCount باص',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.place,
                           color: Colors.white.withValues(alpha: 0.8),
+                          size: 12,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '$stopsCount محطة',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
                           fontSize: 11,
                         ),
                       ),
@@ -1824,6 +1831,7 @@ class _MainMapScreenState extends State<MainMapScreen>
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -2126,27 +2134,11 @@ class _MainMapScreenState extends State<MainMapScreen>
 
   /// تحديث البيانات من السيرفر - جلب مواقع الحافلات والمحطات من جديد
   void _refreshDataFromServer() {
-    // عرض مؤشر التحميل
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
-            SizedBox(width: 12),
-            Text('جاري تحديث البيانات...'),
-          ],
-        ),
-        duration: Duration(seconds: 2),
-        backgroundColor: Color(0xFF2C3E50),
-      ),
-    );
+    // Haptic Feedback عند التحديث
+    HapticFeedback.mediumImpact();
+    
+    // عرض مؤشر التحميل المودرن في منتصف الشاشة
+    _showModernLoadingOverlay();
     
     // جلب البيانات من السيرفر
     _repository.fetchInitialData();
@@ -2154,7 +2146,107 @@ class _MainMapScreenState extends State<MainMapScreen>
     // إعادة الاتصال بـ WebSocket للحصول على تحديثات مباشرة
     _repository.reconnectWebSocket();
     
+    // إخفاء مؤشر التحميل بعد ثانيتين
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        _hideModernLoadingOverlay();
+      }
+    });
+    
     debugPrint('[Refresh] تم طلب تحديث البيانات من السيرفر');
+  }
+
+  OverlayEntry? _loadingOverlay;
+
+  void _showModernLoadingOverlay() {
+    _hideModernLoadingOverlay(); // إزالة أي overlay سابق
+    
+    _loadingOverlay = OverlayEntry(
+      builder: (context) => Material(
+        color: Colors.transparent,
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 200),
+            builder: (context, value, child) {
+              return Opacity(
+                opacity: value,
+                child: Transform.scale(
+                  scale: 0.8 + (0.2 * value),
+                  child: child,
+                ),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 30,
+                    spreadRadius: 5,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // دائرة مع animation
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2C3E50).withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 30,
+                        height: 30,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Color(0xFF2C3E50),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'جاري التحديث',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2C3E50),
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'يرجى الانتظار...',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[500],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    
+    Overlay.of(context).insert(_loadingOverlay!);
+  }
+
+  void _hideModernLoadingOverlay() {
+    _loadingOverlay?.remove();
+    _loadingOverlay = null;
   }
 
   Widget _buildBottomInfoSheet() {
@@ -2329,7 +2421,16 @@ class _MainMapScreenState extends State<MainMapScreen>
         child: Container(
           constraints: const BoxConstraints(maxHeight: 400),
           child: SingleChildScrollView(
-            child: UpcomingStopsWidget(busStopInfo: _selectedBusStopInfo),
+            child: UpcomingStopsWidget(
+              busStopInfo: _selectedBusStopInfo,
+              onStopSelected: (position, stopName) {
+                _animatedMapMove(position, 17.0);
+                setState(() {
+                  _showUpcomingStops = false;
+                });
+                CustomSnackBar.info(context, 'الانتقال إلى: $stopName', duration: const Duration(seconds: 2));
+              },
+            ),
           ),
         ),
       ),

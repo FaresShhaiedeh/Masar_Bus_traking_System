@@ -58,6 +58,10 @@ class BusLineStop(models.Model):
     class Meta:
         ordering = ['bus_line', 'order']
         # أزلت unique_together لتجنب مشاكل الحذف
+        indexes = [
+            models.Index(fields=['bus_line', 'order']),
+            models.Index(fields=['bus_stop', 'order']),
+        ]
         verbose_name = "موقف في خط"
         verbose_name_plural = "مواقف الخطوط"
 
@@ -221,6 +225,12 @@ class BusLocationLog(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
     speed = models.FloatField(null=True, blank=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['timestamp']),
+            models.Index(fields=['bus', 'timestamp']),
+        ]
+
     def __str__(self):
         return f"Log for Bus {self.bus} at {self.timestamp}"
 
@@ -240,6 +250,12 @@ class Alert(models.Model):
     message = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     is_resolved = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['bus', 'alert_type', 'is_resolved']),
+            models.Index(fields=['is_resolved', 'timestamp']),
+        ]
 
     def __str__(self):
         return f"Alert for Bus {self.bus}: {self.message}"
@@ -278,6 +294,10 @@ class Complaint(models.Model):
     
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['status', 'created_at']),
+            models.Index(fields=['created_at']),
+        ]
         verbose_name = "شكوى"
         verbose_name_plural = "الشكاوي"
     

@@ -1,0 +1,243 @@
+{
+  "name": "نظام توزيع الباصات - مبسط",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "1",
+      "name": "📅 جدولة كل 30 دقيقة",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather?q=Latakia,SY&units=metric&appid=YOUR_API_KEY",
+        "options": {}
+      },
+      "id": "2",
+      "name": "🌤️ بيانات الطقس",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/buses/active/active-buses/",
+        "options": {}
+      },
+      "id": "3",
+      "name": "🚌 الباصات النشطة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/bus-lines/",
+        "options": {}
+      },
+      "id": "4",
+      "name": "🛣️ خطوط الباصات",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition"
+      },
+      "id": "5",
+      "name": "🔗 دمج البيانات",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// معالجة البيانات\nconst items = $input.all();\nconst weather = items[0]?.json || {};\nconst buses = items[1]?.json || [];\nconst routes = items[2]?.json || [];\n\nconst isRaining = weather?.weather?.[0]?.main === 'Rain';\nconst currentHour = new Date().getHours();\nconst isPeakTime = (currentHour >= 6 && currentHour <= 9) || (currentHour >= 14 && currentHour <= 17);\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    weather: {\n      condition: weather?.weather?.[0]?.main || 'Unknown',\n      temp: weather?.main?.temp || 0,\n      is_raining: isRaining\n    },\n    fleet: {\n      active_buses: buses.length || 0,\n      total_routes: routes.length || 0\n    },\n    analysis: {\n      is_peak_time: isPeakTime,\n      demand_multiplier: (isRaining ? 1.4 : 1.0) * (isPeakTime ? 1.6 : 1.0)\n    },\n    recommendation: isPeakTime || isRaining ? 'زيادة عدد الباصات' : 'التوزيع العادي',\n    routes: routes.map(r => ({\n      route_id: r.route_id,\n      route_name: r.route_name,\n      priority: isPeakTime ? 'high' : 'normal'\n    }))\n  }\n};"
+      },
+      "id": "6",
+      "name": "⚙️ تحليل البيانات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/webhooks/n8n-predictions/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "7",
+      "name": "📤 إرسال للباك إند",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crowdsource-report",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "8",
+      "name": "🗣️ Webhook: بلاغات الركاب",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 600],
+      "webhookId": "crowdsource-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $json;\n\nconst urgencyMap = {\n  'low': 0,\n  'medium': 1,\n  'high': 2,\n  'critical': 3\n};\n\nconst busesNeeded = urgencyMap[report.congestion_level] || 0;\n\nreturn {\n  json: {\n    report_id: `CR-${Date.now()}`,\n    timestamp: new Date().toISOString(),\n    bus_stop_id: report.bus_stop_id,\n    bus_stop_name: report.bus_stop_name || 'غير محدد',\n    congestion_level: report.congestion_level,\n    backup_buses_needed: busesNeeded,\n    action: busesNeeded > 0 ? 'نشر باصات دعم' : 'مراقبة فقط'\n  }\n};"
+      },
+      "id": "9",
+      "name": "⚡ معالجة البلاغ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 600]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/emergency-dispatch/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "10",
+      "name": "🚑 إرسال باصات دعم",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 600]
+    }
+  ],
+  "connections": {
+    "📅 جدولة كل 30 دقيقة": {
+      "main": [
+        [
+          {
+            "node": "🌤️ بيانات الطقس",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🚌 الباصات النشطة",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🛣️ خطوط الباصات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🌤️ بيانات الطقس": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🚌 الباصات النشطة": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "🛣️ خطوط الباصات": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "🔗 دمج البيانات": {
+      "main": [
+        [
+          {
+            "node": "⚙️ تحليل البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ تحليل البيانات": {
+      "main": [
+        [
+          {
+            "node": "📤 إرسال للباك إند",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🗣️ Webhook: بلاغات الركاب": {
+      "main": [
+        [
+          {
+            "node": "⚡ معالجة البلاغ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚡ معالجة البلاغ": {
+      "main": [
+        [
+          {
+            "node": "🚑 إرسال باصات دعم",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-04-05T09:12:00.000Z",
+  "versionId": "1.0.0"
+}

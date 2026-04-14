@@ -1,0 +1,6 @@
+اختبار API
+===========
+
+افتح في المتصفح:
+
+http://localhost:8000/api/buses/?bus_line__isnull=False

@@ -1,0 +1,293 @@
+{
+  "name": "🤖 نظام الباصات - AI مجاني (Google Gemini)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "1",
+      "name": "📅 جدولة كل 30 دقيقة",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 400]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather?q=Latakia,SY&units=metric&lang=ar&appid=YOUR_OPENWEATHER_API_KEY",
+        "options": {}
+      },
+      "id": "2",
+      "name": "🌤️ بيانات الطقس",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/buses/?bus_line__isnull=False",
+        "options": {}
+      },
+      "id": "3",
+      "name": "🚌 الباصات النشطة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/bus-lines/",
+        "options": {}
+      },
+      "id": "4",
+      "name": "🛣️ خطوط الباصات",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition"
+      },
+      "id": "5",
+      "name": "🔗 دمج البيانات",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [680, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst weatherData = items[0]?.json || {};\nconst activeBuses = items[1]?.json || [];\nconst busRoutes = items[2]?.json || [];\n\nconst isRaining = weatherData?.weather?.[0]?.main === 'Rain';\nconst temperature = weatherData?.main?.temp || 20;\nconst currentHour = new Date().getHours();\n\nconst isPeakMorning = currentHour >= 6 && currentHour <= 9;\nconst isPeakEvening = currentHour >= 14 && currentHour <= 17;\n\nconst busesPerRoute = {};\nactiveBuses.forEach(bus => {\n  const routeId = bus.bus_line || 'unassigned';\n  busesPerRoute[routeId] = (busesPerRoute[routeId] || 0) + 1;\n});\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    weather: {\n      is_raining: isRaining,\n      temperature: temperature,\n      description: weatherData?.weather?.[0]?.description || 'غير معروف'\n    },\n    time_context: {\n      current_hour: currentHour,\n      is_peak_time: isPeakMorning || isPeakEvening\n    },\n    fleet: {\n      total_active_buses: activeBuses.length,\n      buses_per_route: busesPerRoute\n    },\n    routes: busRoutes.map(route => ({\n      route_id: route.route_id,\n      route_name: route.route_name,\n      current_buses: busesPerRoute[route.route_id] || 0\n    }))\n  }\n};"
+      },
+      "id": "6",
+      "name": "⚙️ معالجة البيانات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 350]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=YOUR_GEMINI_API_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{\n    parts: [{\n      text: `أنت نظام ذكاء اصطناعي لإدارة الباصات في اللاذقية.\\n\\nالبيانات:\\n${JSON.stringify($json, null, 2)}\\n\\nقواعد:\\n1. المطر: +40% باصات\\n2. ذروة: +60% باصات\\n3. عادي: توزيع طبيعي\\n\\nأرجع JSON فقط:\\n{\\n  \"analysis\": \"تحليل\",\\n  \"recommendations\": [{\\n    \"route_id\": 1,\\n    \"route_name\": \"خط 1\",\\n    \"current_buses\": 2,\\n    \"recommended_buses\": 3,\\n    \"priority\": \"high\",\\n    \"reason\": \"السبب\"\\n  }]\\n}`\n    }]\n  }]\n}) }}",
+        "options": {}
+      },
+      "id": "7",
+      "name": "🤖 Google Gemini AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 350]
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nlet aiPrediction;\n\ntry {\n  const content = response?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const jsonMatch = content.match(/```json\\s*([\\s\\S]*?)\\s*```/) || content.match(/({[\\s\\S]*})/);\n  const jsonString = jsonMatch ? jsonMatch[1] : content;\n  aiPrediction = JSON.parse(jsonString);\n} catch (error) {\n  aiPrediction = {\n    analysis: \"تحليل افتراضي\",\n    recommendations: []\n  };\n}\n\nconst driverCommands = aiPrediction.recommendations\n  .filter(rec => rec.recommended_buses > rec.current_buses)\n  .map(rec => ({\n    route_id: rec.route_id,\n    route_name: rec.route_name,\n    buses_needed: rec.recommended_buses - rec.current_buses,\n    priority: rec.priority,\n    message: `مطلوب ${rec.recommended_buses - rec.current_buses} باص للخط ${rec.route_name}`\n  }));\n\nconst totalBuses = driverCommands.reduce((sum, cmd) => sum + cmd.buses_needed, 0);\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    ai_analysis: aiPrediction.analysis,\n    total_buses_to_deploy: totalBuses,\n    driver_commands: driverCommands,\n    full_recommendations: aiPrediction.recommendations || []\n  }\n};"
+      },
+      "id": "8",
+      "name": "📋 توليد الأوامر",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 350]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/webhooks/n8n-predictions/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "9",
+      "name": "📤 إرسال للباك إند",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 350]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crowdsource-report",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "10",
+      "name": "🗣️ Webhook: بلاغات الركاب",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 700],
+      "webhookId": "crowdsource-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const report = $json;\nconst urgencyMap = {\n  'low': 0,\n  'medium': 1,\n  'high': 2,\n  'critical': 3\n};\nconst busesNeeded = urgencyMap[report.congestion_level] || 0;\nreturn {\n  json: {\n    report_id: `CR-${Date.now()}`,\n    timestamp: new Date().toISOString(),\n    bus_stop_id: report.bus_stop_id,\n    bus_stop_name: report.bus_stop_name || 'غير محدد',\n    congestion_level: report.congestion_level,\n    backup_buses_needed: busesNeeded,\n    action: busesNeeded > 0 ? 'deploy' : 'monitor'\n  }\n};"
+      },
+      "id": "11",
+      "name": "⚡ معالجة البلاغ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 700]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/emergency-dispatch/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "12",
+      "name": "🚑 نشر باصات دعم",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 700]
+    }
+  ],
+  "connections": {
+    "📅 جدولة كل 30 دقيقة": {
+      "main": [
+        [
+          {
+            "node": "🌤️ بيانات الطقس",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🚌 الباصات النشطة",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🛣️ خطوط الباصات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🌤️ بيانات الطقس": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🚌 الباصات النشطة": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "🛣️ خطوط الباصات": {
+      "main": [
+        [
+          {
+            "node": "🔗 دمج البيانات",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "🔗 دمج البيانات": {
+      "main": [
+        [
+          {
+            "node": "⚙️ معالجة البيانات",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ معالجة البيانات": {
+      "main": [
+        [
+          {
+            "node": "🤖 Google Gemini AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Google Gemini AI": {
+      "main": [
+        [
+          {
+            "node": "📋 توليد الأوامر",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 توليد الأوامر": {
+      "main": [
+        [
+          {
+            "node": "📤 إرسال للباك إند",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🗣️ Webhook: بلاغات الركاب": {
+      "main": [
+        [
+          {
+            "node": "⚡ معالجة البلاغ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚡ معالجة البلاغ": {
+      "main": [
+        [
+          {
+            "node": "🚑 نشر باصات دعم",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-04-05T09:42:00.000Z",
+  "versionId": "3.0.0"
+}

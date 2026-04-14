@@ -590,12 +590,12 @@
     // جلب الإشعارات من API
     async function fetchNotifications() {
       try {
-        const response = await fetch('/api/alerts/');
+        const response = await fetch('/api/alerts/?active_only=1&compact=1&limit=20');
         const data = await response.json();
         const alerts = Array.isArray(data) ? data : (data.results || []);
         
-        // فلترة التنبيهات غير المحلولة
-        const activeAlerts = alerts.filter(a => !a.is_resolved);
+        // endpoint active_only يعيد التنبيهات غير المحلولة فقط
+        const activeAlerts = alerts;
         
         // تحديث الـ badge
         const badge = document.getElementById('notification-badge');

@@ -1,6 +1,7 @@
 # bus_tracking/admin.py
 
 from django.contrib import admin
+from django.db.models import Count
 from .models import (
     Bus,
     BusLine,
@@ -49,9 +50,14 @@ class BusLineAdmin(admin.ModelAdmin):
     list_display = ('route_name', 'route_description', 'estimated_travel_time', 'get_stops_count')
     search_fields = ('route_name', 'route_description')
     inlines = [BusLineStopInline]
+    show_full_result_count = False
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.annotate(line_stops_count=Count('line_stops', distinct=True))
     
     def get_stops_count(self, obj):
-        return obj.line_stops.count()
+        return getattr(obj, 'line_stops_count', obj.line_stops.count())
     get_stops_count.short_description = 'عدد المواقف'
 
 @admin.register(BusLineStop)
@@ -61,15 +67,22 @@ class BusLineStopAdmin(admin.ModelAdmin):
     search_fields = ('bus_line__route_name', 'bus_stop__stop_name')
     ordering = ('bus_line', 'order')
     list_editable = ('order', 'estimated_minutes_from_start', 'is_major_stop')
+    list_select_related = ('bus_line', 'bus_stop')
 
 @admin.register(BusStop)
 class BusStopAdmin(admin.ModelAdmin):
     list_display = ('stop_name', 'location', 'get_lines_count')
     search_fields = ('stop_name',)
     actions = ['delete_selected_stops']
+    list_select_related = ('location',)
+    show_full_result_count = False
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        return queryset.annotate(stop_lines_count=Count('stop_lines', distinct=True))
     
     def get_lines_count(self, obj):
-        return obj.stop_lines.count()
+        return getattr(obj, 'stop_lines_count', obj.stop_lines.count())
     get_lines_count.short_description = 'عدد الخطوط'
     
     @admin.action(description='حذف المحطات المحددة')
@@ -105,6 +118,8 @@ class BusAdmin(admin.ModelAdmin):
     list_display = ('license_plate', 'bus_line', 'current_location', 'qr_code_value')
     list_filter = ('bus_line',)
     search_fields = ('license_plate', 'qr_code_value')
+    list_select_related = ('bus_line', 'current_location')
+    show_full_result_count = False
 
 @admin.register(Driver)
 class DriverAdmin(admin.ModelAdmin):
@@ -114,6 +129,8 @@ class DriverAdmin(admin.ModelAdmin):
     list_editable = ('is_active',)
     inlines = [DriverAccessKeyInline]
     actions = ['regenerate_driver_codes']
+    list_select_related = ('assigned_bus', 'access_key')
+    show_full_result_count = False
     
     def get_access_code(self, obj):
         if hasattr(obj, 'access_key'):
@@ -172,6 +189,8 @@ class DriverAccessKeyAdmin(admin.ModelAdmin):
     search_fields = ('driver__driver_name', 'access_code', 'device_identifier')
     list_filter = ('is_active',)
     actions = ['reset_device_binding', 'regenerate_access_codes']
+    list_select_related = ('driver',)
+    show_full_result_count = False
 
     @admin.action(description='إعادة تعيين الجهاز الموثوق')
     def reset_device_binding(self, request, queryset):
@@ -212,6 +231,8 @@ class BusLocationLogAdmin(admin.ModelAdmin):
     list_filter = ('bus', 'timestamp')
     search_fields = ('bus__license_plate',)
     date_hierarchy = 'timestamp'
+    list_select_related = ('bus', 'location')
+    show_full_result_count = False
 
 @admin.register(Alert)
 class AlertAdmin(admin.ModelAdmin):
@@ -220,6 +241,8 @@ class AlertAdmin(admin.ModelAdmin):
     search_fields = ('bus__license_plate', 'description')
     list_editable = ('is_resolved',)
     date_hierarchy = 'timestamp'
+    list_select_related = ('bus',)
+    show_full_result_count = False
 
 
 @admin.register(Complaint)
@@ -230,6 +253,7 @@ class ComplaintAdmin(admin.ModelAdmin):
     list_editable = ('status',)
     date_hierarchy = 'created_at'
     readonly_fields = ('created_at', 'updated_at')
+    show_full_result_count = False
     fieldsets = (
         ('معلومات الشكوى', {
             'fields': ('complaint_type', 'details', 'bus_info', 'contact_info')

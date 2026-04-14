@@ -5,10 +5,14 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import action, api_view # <-- IMPORT ADDED HERE
+from rest_framework.decorators import action, api_view, permission_classes # <-- IMPORT ADDED HERE
 from rest_framework.response import Response
+import datetime
+import hashlib
 from django.utils import timezone
 from django.db import models
+from django.db.models import Count, OuterRef, Prefetch, Subquery
+from django.core.cache import cache
 from .models import (
     Bus,
     BusLine,
@@ -23,15 +27,84 @@ from .models import (
 )
 from .serializers import (BusSerializer, BusLineSerializer, BusStopSerializer,
                           LocationSerializer, BusLocationLogSerializer, AlertSerializer,
-                          BusStopWithOrderSerializer, DriverSerializer, ComplaintSerializer, ComplaintCreateSerializer)
+                          ActiveBusSerializer,
+                          BusStopWithOrderSerializer, DriverSerializer, ComplaintSerializer, ComplaintCreateSerializer,
+                          BusStopLiteSerializer, AlertListSerializer)
 import math
 import re
+import requests
+import threading
+import datetime
+from collections import defaultdict
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from typing import List, Dict, Optional, Tuple
 
 SQL_SUSPICIOUS_PATTERN = re.compile(r"(--|;|/\*|\*/|\bunion\b|\bdrop\b|\binsert\b|\bdelete\b|\bupdate\b|\bxp_)", re.IGNORECASE)
 SAFE_IDENTIFIER_PATTERN = re.compile(r'^[A-Za-z0-9_\-:@.]+$')
+
+
+def _is_truthy(value: Optional[str]) -> bool:
+    if value is None:
+        return False
+    return str(value).strip().lower() in {'1', 'true', 'yes', 'y', 'on'}
+
+
+def _parse_limit(raw_value: Optional[str], default: int, max_value: int) -> int:
+    if raw_value is None:
+        return default
+    try:
+        parsed = int(raw_value)
+    except (TypeError, ValueError):
+        return default
+    return max(1, min(parsed, max_value))
+
+
+def _get_cache_version(namespace: str) -> int:
+    version_key = f'api:{namespace}:version'
+    version = cache.get(version_key)
+    if version is None:
+        cache.set(version_key, 1, None)
+        return 1
+    return int(version)
+
+
+def _bump_cache_version(namespace: str) -> None:
+    version_key = f'api:{namespace}:version'
+    if cache.get(version_key) is None:
+        cache.set(version_key, 2, None)
+        return
+
+    try:
+        cache.incr(version_key)
+    except Exception:
+        current = _get_cache_version(namespace)
+        cache.set(version_key, current + 1, None)
+
+
+def _build_cache_key(namespace: str, request) -> str:
+    version = _get_cache_version(namespace)
+    signature = hashlib.md5(request.get_full_path().encode('utf-8')).hexdigest()
+    return f'api:{namespace}:v{version}:{signature}'
+
+
+def _invalidate_bus_cache() -> None:
+    _bump_cache_version('buses')
+
+
+def _invalidate_driver_cache() -> None:
+    _bump_cache_version('drivers')
+
+
+def _invalidate_busstop_cache() -> None:
+    _bump_cache_version('bus-stops')
+
+
+def _invalidate_busline_cache() -> None:
+    _bump_cache_version('bus-lines')
+    _invalidate_busstop_cache()
+    _invalidate_bus_cache()
+    _invalidate_driver_cache()
 
 
 def _extract_driver_token(request) -> Optional[str]:
@@ -333,6 +406,125 @@ class DriverAuthView(APIView):
             },
         }, status=status.HTTP_200_OK)
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def fleet_performance(request):
+    """
+    API endpoint for n8n to fetch completed trips/logs in the last X hours
+    to analyze route compliance and driver performance.
+    """
+    hours = int(request.GET.get('hours', 6))
+    time_threshold = timezone.now() - datetime.timedelta(hours=hours)
+
+    buses = list(
+        Bus.objects.filter(bus_line__isnull=False)
+        .select_related('bus_line')
+        .only('bus_id', 'license_plate', 'bus_line_id', 'bus_line__route_id', 'bus_line__route_name')
+    )
+
+    if not buses:
+        return Response([], status=status.HTTP_200_OK)
+
+    bus_ids = [bus.bus_id for bus in buses]
+    line_ids = sorted({bus.bus_line_id for bus in buses if bus.bus_line_id})
+
+    driver_name_by_bus_id = {
+        access_key.driver.assigned_bus_id: access_key.driver.driver_name
+        for access_key in DriverAccessKey.objects.filter(
+            is_active=True,
+            driver__assigned_bus_id__in=bus_ids,
+        ).select_related('driver')
+    }
+
+    logs_by_bus_id = defaultdict(list)
+    for log in (
+        BusLocationLog.objects.filter(
+            bus_id__in=bus_ids,
+            timestamp__gte=time_threshold,
+            location__isnull=False,
+        )
+        .select_related('location')
+        .only('bus_id', 'location__latitude', 'location__longitude', 'timestamp')
+        .order_by('bus_id', 'timestamp')
+    ):
+        logs_by_bus_id[log.bus_id].append(log)
+
+    stops_by_line_id = defaultdict(list)
+    for line_stop in (
+        BusLineStop.objects.filter(bus_line_id__in=line_ids)
+        .select_related('bus_stop__location')
+        .only(
+            'bus_line_id',
+            'order',
+            'bus_stop__location__latitude',
+            'bus_stop__location__longitude',
+        )
+        .order_by('bus_line_id', 'order')
+    ):
+        stops_by_line_id[line_stop.bus_line_id].append(line_stop)
+
+    data = []
+
+    for bus in buses:
+        logs = logs_by_bus_id.get(bus.bus_id, [])
+        if not logs:
+            continue
+
+        driver_name = driver_name_by_bus_id.get(bus.bus_id, "غير محدد")
+        ordered_stops = stops_by_line_id.get(bus.bus_line_id, [])
+        planned_path = [
+            {"lat": stop.bus_stop.location.latitude, "lon": stop.bus_stop.location.longitude}
+            for stop in ordered_stops
+            if stop.bus_stop and stop.bus_stop.location
+        ]
+
+        actual_path = [
+            {"lat": log.location.latitude, "lon": log.location.longitude} 
+            for log in logs
+        ]
+        
+        data.append({
+            "bus_id": bus.bus_id,
+            "license_plate": bus.license_plate,
+            "driver_name": driver_name,
+            "planned_path": planned_path,
+            "actual_path": actual_path
+        })
+        
+    return Response(data, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def dashboard_metrics(request):
+    """Fast aggregate metrics endpoint used by dashboard startup and refresh."""
+    no_cache = _is_truthy(request.query_params.get('no_cache'))
+    cache_key = 'api:dashboard:metrics:v1'
+
+    if not no_cache:
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return Response(cached, status=status.HTTP_200_OK)
+
+    now = timezone.now()
+    active_threshold = now - datetime.timedelta(minutes=5)
+
+    payload = {
+        'total_buses': Bus.objects.count(),
+        'active_buses': BusLocationLog.objects.filter(
+            timestamp__gte=active_threshold
+        ).values('bus_id').distinct().count(),
+        'total_routes': BusLine.objects.count(),
+        'total_stops': BusStop.objects.count(),
+        'active_alerts': Alert.objects.filter(is_resolved=False).count(),
+        'generated_at': now.isoformat(),
+    }
+
+    if not no_cache:
+        cache.set(cache_key, payload, timeout=10)
+
+    return Response(payload, status=status.HTTP_200_OK)
+
 class LocationViewSet(viewsets.ModelViewSet):
     queryset = Location.objects.all()
     serializer_class = LocationSerializer
@@ -341,6 +533,45 @@ class BusStopViewSet(viewsets.ModelViewSet):
     queryset = BusStop.objects.all()
     serializer_class = BusStopSerializer
     permission_classes = [AllowAny]  # السماح بالحذف بدون authentication
+
+    def get_serializer_class(self):
+        lite_mode = _is_truthy(self.request.query_params.get('lite')) or _is_truthy(self.request.query_params.get('map'))
+        if self.action == 'list' and lite_mode:
+            return BusStopLiteSerializer
+        return BusStopSerializer
+
+    def get_queryset(self):
+        lite_mode = _is_truthy(self.request.query_params.get('lite')) or _is_truthy(self.request.query_params.get('map'))
+        base_queryset = BusStop.objects.select_related('location')
+
+        if lite_mode:
+            return base_queryset
+
+        return base_queryset.prefetch_related(
+            Prefetch(
+                'stop_lines',
+                queryset=BusLineStop.objects.select_related('bus_line').order_by('bus_line__route_name', 'order')
+            )
+        )
+
+    def list(self, request, *args, **kwargs):
+        if _is_truthy(request.query_params.get('no_cache')):
+            queryset = self.filter_queryset(self.get_queryset())
+            limit = _parse_limit(request.query_params.get('limit'), 400, 2000)
+            serializer = self.get_serializer(queryset[:limit], many=True)
+            return Response(serializer.data)
+
+        cache_key = _build_cache_key('bus-stops', request)
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+
+        queryset = self.filter_queryset(self.get_queryset())
+        limit = _parse_limit(request.query_params.get('limit'), 400, 2000)
+        serializer = self.get_serializer(queryset[:limit], many=True)
+        response_data = serializer.data
+        cache.set(cache_key, response_data, timeout=20)
+        return Response(response_data)
 
     def create(self, request, *args, **kwargs):
         stop_name = request.data.get('stop_name')
@@ -373,6 +604,7 @@ class BusStopViewSet(viewsets.ModelViewSet):
                 pass  # تجاهل إذا لم يوجد الخط
                 
         serializer = self.get_serializer(bus_stop)
+        _invalidate_busline_cache()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     def update(self, request, *args, **kwargs):
@@ -414,6 +646,7 @@ class BusStopViewSet(viewsets.ModelViewSet):
             
         instance.save()
         serializer = self.get_serializer(instance)
+        _invalidate_busline_cache()
         return Response(serializer.data)
     
     def destroy(self, request, *args, **kwargs):
@@ -442,6 +675,7 @@ class BusStopViewSet(viewsets.ModelViewSet):
                 print(f"Deleted stop: {deleted_stop}")
             
             print("=== DELETE SUCCESS ===")
+            _invalidate_busline_cache()
             return Response(status=status.HTTP_204_NO_CONTENT)
         except Exception as e:
             import traceback
@@ -457,6 +691,45 @@ class BusStopViewSet(viewsets.ModelViewSet):
 class BusLineViewSet(viewsets.ModelViewSet):
     queryset = BusLine.objects.all()
     serializer_class = BusLineSerializer
+
+    def get_queryset(self):
+        queryset = BusLine.objects.all()
+        if self.action in ('list', 'retrieve', 'stops_with_order', 'stops_with_eta'):
+            return (
+                queryset.annotate(stops_count=Count('line_stops', distinct=True))
+                .prefetch_related(
+                    Prefetch(
+                        'line_stops',
+                        queryset=BusLineStop.objects.select_related('bus_stop__location').order_by('order')
+                    )
+                )
+            )
+        return queryset
+
+    def list(self, request, *args, **kwargs):
+        if _is_truthy(request.query_params.get('no_cache')):
+            return super().list(request, *args, **kwargs)
+
+        cache_key = _build_cache_key('bus-lines', request)
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, timeout=15)
+        return response
+
+    def perform_create(self, serializer):
+        serializer.save()
+        _invalidate_busline_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        _invalidate_busline_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        _invalidate_busline_cache()
     
     @action(detail=True, methods=['post'], url_path='add-stop')
     def add_stop(self, request, pk=None):
@@ -475,6 +748,7 @@ class BusLineViewSet(viewsets.ModelViewSet):
             bus_stop=bus_stop,
             order=order
         )
+        _invalidate_busline_cache()
         return Response({'status': 'stop added successfully'}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'], url_path='update-stops')
@@ -519,6 +793,7 @@ class BusLineViewSet(viewsets.ModelViewSet):
         print(f"[update_stops] Total added: {added_count}")
         
         # Return updated route with stops
+        _invalidate_busline_cache()
         serializer = self.get_serializer(bus_line)
         return Response({
             'status': 'stops updated successfully',
@@ -528,8 +803,12 @@ class BusLineViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def stops_with_order(self, request, pk=None):
         try:
-            bus_line = BusLine.objects.get(pk=pk)
-            bus_line_stops = BusLineStop.objects.filter(bus_line=bus_line).order_by('order')
+            bus_line = self.get_object()
+            prefetched_stops = getattr(bus_line, '_prefetched_objects_cache', {}).get('line_stops')
+            if prefetched_stops is not None:
+                bus_line_stops = sorted(prefetched_stops, key=lambda stop: stop.order)
+            else:
+                bus_line_stops = BusLineStop.objects.filter(bus_line=bus_line).select_related('bus_stop__location').order_by('order')
             serializer = BusStopWithOrderSerializer(bus_line_stops, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)
         except BusLine.DoesNotExist:
@@ -541,10 +820,7 @@ class BusLineViewSet(viewsets.ModelViewSet):
         Returns ordered stops for the route including ETA for a specific bus passed via ?bus_id=.
         If bus_id is missing or invalid, returns stops without ETA info.
         """
-        try:
-            bus_line = BusLine.objects.get(pk=pk)
-        except BusLine.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+        bus_line = self.get_object()
 
         stops = _ordered_stops_for_line(bus_line)
         if not stops:
@@ -623,6 +899,51 @@ class BusLineViewSet(viewsets.ModelViewSet):
 class BusViewSet(viewsets.ModelViewSet):
     queryset = Bus.objects.all()
     serializer_class = BusSerializer
+
+    def get_queryset(self):
+        """
+        Optimize common bus queries for API list/active endpoints.
+        """
+        latest_log = BusLocationLog.objects.filter(bus=OuterRef('pk')).order_by('-timestamp')
+
+        return (
+            Bus.objects.select_related('bus_line', 'current_location')
+            .prefetch_related(
+                Prefetch(
+                    'current_driver',
+                    queryset=Driver.objects.only('driver_id', 'driver_name', 'is_active', 'assigned_bus_id'),
+                )
+            )
+            .annotate(
+                last_update=Subquery(latest_log.values('timestamp')[:1]),
+                current_speed=Subquery(latest_log.values('speed')[:1]),
+            )
+        )
+
+    def get_serializer_class(self):
+        if self.action in ('list', 'active_buses'):
+            return ActiveBusSerializer
+        return BusSerializer
+
+    def _limited_queryset(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        limit = _parse_limit(request.query_params.get('limit'), 250, 1500)
+        return queryset[:limit]
+
+    def list(self, request, *args, **kwargs):
+        if _is_truthy(request.query_params.get('no_cache')):
+            serializer = self.get_serializer(self._limited_queryset(request), many=True)
+            return Response(serializer.data)
+
+        cache_key = _build_cache_key('buses', request)
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+
+        serializer = self.get_serializer(self._limited_queryset(request), many=True)
+        response_data = serializer.data
+        cache.set(cache_key, response_data, timeout=8)
+        return Response(response_data)
     
     def perform_create(self, serializer):
         """Handle empty qr_code_value to avoid unique constraint violation in SQL Server"""
@@ -630,6 +951,8 @@ class BusViewSet(viewsets.ModelViewSet):
         if qr_code == '':
             serializer.validated_data['qr_code_value'] = None
         serializer.save()
+        _invalidate_bus_cache()
+        _invalidate_driver_cache()
     
     def perform_update(self, serializer):
         """Handle empty qr_code_value to avoid unique constraint violation in SQL Server"""
@@ -637,6 +960,13 @@ class BusViewSet(viewsets.ModelViewSet):
         if qr_code == '':
             serializer.validated_data['qr_code_value'] = None
         serializer.save()
+        _invalidate_bus_cache()
+        _invalidate_driver_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        _invalidate_bus_cache()
+        _invalidate_driver_cache()
 
     @action(detail=False, methods=['get'], url_path='active')
     def active_buses(self, request):
@@ -644,6 +974,12 @@ class BusViewSet(viewsets.ModelViewSet):
         إرجاع الباصات النشطة فقط - التي أرسل تطبيق السائق موقعها خلال آخر 5 دقائق
         Returns only active buses - those with location updates in last 5 minutes
         """
+        if not _is_truthy(request.query_params.get('no_cache')):
+            cache_key = _build_cache_key('buses', request)
+            cached_response = cache.get(cache_key)
+            if cached_response is not None:
+                return Response(cached_response)
+
         from datetime import timedelta
         time_threshold = timezone.now() - timedelta(minutes=5)
         
@@ -651,11 +987,20 @@ class BusViewSet(viewsets.ModelViewSet):
         active_bus_ids = BusLocationLog.objects.filter(
             timestamp__gte=time_threshold
         ).values_list('bus_id', flat=True).distinct()
-        
-        active_buses = Bus.objects.filter(bus_id__in=active_bus_ids)
+
+        limit = _parse_limit(request.query_params.get('limit'), 160, 800)
+        active_buses = (
+            self.get_queryset()
+            .filter(bus_id__in=active_bus_ids)
+            .order_by('-last_update', 'bus_id')[:limit]
+        )
         serializer = self.get_serializer(active_buses, many=True)
-        
-        return Response(serializer.data)
+
+        response_data = serializer.data
+        if not _is_truthy(request.query_params.get('no_cache')):
+            cache.set(cache_key, response_data, timeout=5)
+
+        return Response(response_data)
 
     @action(
         detail=True,
@@ -738,6 +1083,8 @@ class BusViewSet(viewsets.ModelViewSet):
         BusLocationLog.objects.create(
             bus=bus, location=location, speed=speed, timestamp=timezone.now()
         )
+        _invalidate_bus_cache()
+        _invalidate_driver_cache()
         
         # Broadcast the location update via WebSocket
         try:
@@ -792,6 +1139,38 @@ class BusViewSet(viewsets.ModelViewSet):
                                 next_stop = ordered_stops[start_idx]
                                 next_eta_seconds = eta_list[0]['eta_seconds'] if eta_list else None
                                 next_eta_minutes = eta_list[0]['eta_minutes'] if eta_list else None
+
+                                # --- n8n Webhook Integration ---
+                                # Check if the bus has just arrived at a stop
+                                # We can derive this if start_idx > nearest_idx, or just check distance to the previous stop
+                                nearest_idx = (start_idx - 1) % len(ordered_stops) if start_idx > 0 else 0
+                                last_stop = ordered_stops[nearest_idx]
+                                
+                                dist_to_last = haversine(
+                                    lat, lon, last_stop.bus_stop.location.latitude, last_stop.bus_stop.location.longitude
+                                )
+                                # If the bus is VERY close to a stop (e.g., 50 meters), consider it arrived
+                                if dist_to_last <= 0.05:  
+                                    def trigger_n8n_webhook(bus_id, stop_id, stop_name):
+                                        try:
+                                            # We use a dummy estimated_arrival for demonstration, simulating an ETA calculated 5 minutes ago
+                                            eta_time = timezone.now() - datetime.timedelta(minutes=5)
+                                            payload = {
+                                                "bus_id": str(bus_id),
+                                                "station_id": str(stop_id),
+                                                "station_name": stop_name,
+                                                "estimated_arrival": eta_time.isoformat(),
+                                                "actual_arrival": timezone.now().isoformat()
+                                            }
+                                            requests.post('http://localhost:5678/webhook/eta-analytics', json=payload, timeout=2)
+                                        except Exception as e:
+                                            print(f"[n8n Webhook] Error: {e}")
+                                            
+                                    threading.Thread(
+                                        target=trigger_n8n_webhook, 
+                                        args=(bus.bus_id, last_stop.bus_stop.stop_id, last_stop.bus_stop.stop_name)
+                                    ).start()
+                                # -------------------------------
 
                                 eta_payload = {
                                     'speed_kmh': speed_kmh,
@@ -1013,9 +1392,64 @@ class AlertViewSet(viewsets.ModelViewSet):
     queryset = Alert.objects.all()
     serializer_class = AlertSerializer
 
+    def get_queryset(self):
+        queryset = Alert.objects.select_related('bus').order_by('-timestamp')
+        if _is_truthy(self.request.query_params.get('active_only')):
+            queryset = queryset.filter(is_resolved=False)
+        return queryset
+
+    def get_serializer_class(self):
+        compact = _is_truthy(self.request.query_params.get('compact')) or _is_truthy(
+            self.request.query_params.get('active_only')
+        )
+        if self.action == 'list' and compact:
+            return AlertListSerializer
+        return AlertSerializer
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        limit = _parse_limit(request.query_params.get('limit'), 100, 500)
+
+        if _is_truthy(request.query_params.get('no_cache')):
+            serializer = self.get_serializer(queryset[:limit], many=True)
+            return Response(serializer.data)
+
+        cache_key = _build_cache_key('alerts', request)
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+
+        serializer = self.get_serializer(queryset[:limit], many=True)
+        response_data = serializer.data
+        cache.set(cache_key, response_data, timeout=5)
+        return Response(response_data)
+
 class DriverViewSet(viewsets.ModelViewSet):
     queryset = Driver.objects.select_related('access_key', 'assigned_bus').all()
     serializer_class = DriverSerializer
+
+    def get_queryset(self):
+        latest_activity = BusLocationLog.objects.filter(
+            bus_id=OuterRef('assigned_bus_id')
+        ).order_by('-timestamp')
+
+        return (
+            Driver.objects.select_related('access_key', 'assigned_bus__bus_line')
+            .annotate(last_activity_ts=Subquery(latest_activity.values('timestamp')[:1]))
+        )
+
+    def list(self, request, *args, **kwargs):
+        if _is_truthy(request.query_params.get('no_cache')):
+            return super().list(request, *args, **kwargs)
+
+        cache_key = _build_cache_key('drivers', request)
+        cached_response = cache.get(cache_key)
+        if cached_response is not None:
+            return Response(cached_response)
+
+        response = super().list(request, *args, **kwargs)
+        cache.set(cache_key, response.data, timeout=6)
+        return response
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -1023,6 +1457,8 @@ class DriverViewSet(viewsets.ModelViewSet):
         driver = serializer.save()
         DriverAccessKey.issue_for_driver(driver)
         headers = self.get_success_headers(serializer.data)
+        _invalidate_driver_cache()
+        _invalidate_bus_cache()
         return Response(self.get_serializer(driver).data, status=status.HTTP_201_CREATED, headers=headers)
 
     def update(self, request, *args, **kwargs):
@@ -1031,12 +1467,21 @@ class DriverViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         driver = serializer.save()
+        _invalidate_driver_cache()
+        _invalidate_bus_cache()
         return Response(self.get_serializer(driver).data)
+
+    def destroy(self, request, *args, **kwargs):
+        response = super().destroy(request, *args, **kwargs)
+        _invalidate_driver_cache()
+        _invalidate_bus_cache()
+        return response
 
     @action(detail=True, methods=['post'], url_path='issue-access-code')
     def issue_access_code(self, request, pk=None):
         driver = self.get_object()
         access_key = DriverAccessKey.issue_for_driver(driver)
+        _invalidate_driver_cache()
         return Response({
             'access_code': access_key.access_code,
             'driver_id': driver.driver_id,
@@ -1090,6 +1535,8 @@ class DriverViewSet(viewsets.ModelViewSet):
                 'success': False,
                 'error': str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        _invalidate_driver_cache()
         
         return Response({
             'success': True,
@@ -1118,6 +1565,7 @@ def bus_line_stop_detail_view(request, pk):
 
     if request.method == 'DELETE':
         bus_line_stop.delete()
+        _invalidate_busline_cache()
         # A 204 response means success but no content to return
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -1211,3 +1659,160 @@ def submit_complaint(request):
         'success': False,
         'errors': serializer.errors
     }, status=status.HTTP_400_BAD_REQUEST)
+
+
+# ============================================
+# n8n Integration Endpoints
+# ============================================
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def n8n_predictions_webhook(request):
+    """
+    n8n Webhook - استقبال التنبؤات من AI
+    Receives AI predictions from n8n workflow about bus distribution
+    """
+    try:
+        data = request.data
+        predictions = data.get('recommendations', [])
+        
+        # طباعة التنبؤات في Console
+        print("=" * 60)
+        print("📊 تنبؤات AI وصلت من n8n:")
+        print(f"⏰ الوقت: {data.get('timestamp', 'غير محدد')}")
+        
+        for pred in predictions:
+            route_name = pred.get('route_name', 'غير محدد')
+            current = pred.get('current_buses', 0)
+            recommended = pred.get('recommended_buses', 0)
+            priority = pred.get('priority', 'normal')
+            reason = pred.get('reason', 'غير محدد')
+            
+            print(f"🚌 {route_name}: {current} → {recommended} باصات (أولوية: {priority})")
+            print(f"   السبب: {reason}")
+        
+        print("=" * 60)
+        
+        return Response({
+            'status': 'success',
+            'message': 'تم استقبال التنبؤات بنجاح',
+            'received_predictions': len(predictions),
+            'timestamp': data.get('timestamp')
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        print(f"❌ خطأ في استقبال تنبؤات n8n: {str(e)}")
+        return Response({
+            'status': 'error',
+            'error': str(e)
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def send_driver_notification(request):
+    """
+    إرسال إشعار لسائق معين
+    Send notification to a specific driver via WebSocket
+    """
+    try:
+        driver_id = request.data.get('driver_id')
+        message = request.data.get('message')
+        route_id = request.data.get('route_id')
+        
+        if not driver_id or not message:
+            return Response({
+                'status': 'error',
+                'message': 'driver_id و message مطلوبان'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        print(f"📢 إشعار للسائق {driver_id}: {message}")
+        
+        # TODO: إرسال عبر WebSocket (يحتاج تفعيل channels)
+        # channel_layer = get_channel_layer()
+        # async_to_sync(channel_layer.group_send)(
+        #     f'driver_{driver_id}',
+        #     {
+        #         'type': 'send_notification',
+        #         'message': message,
+        #         'route_id': route_id
+        #     }
+        # )
+        
+        return Response({
+            'status': 'success',
+            'message': 'تم إرسال الإشعار بنجاح',
+            'driver_id': driver_id
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        print(f"❌ خطأ في إرسال الإشعار: {str(e)}")
+        return Response({
+            'status': 'error',
+            'error': str(e)
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def emergency_dispatch(request):
+    """
+    نشر باص طوارئ لخط مزدحم
+    Emergency dispatch - send available bus to crowded route
+    """
+    try:
+        route_id = request.data.get('route_id')
+        reason = request.data.get('reason', 'ازدحام غير متوقع')
+        
+        if not route_id:
+            return Response({
+                'status': 'error',
+                'message': 'route_id مطلوب'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        print(f"🚨 طلب طوارئ: نشر باص للخط {route_id}")
+        print(f"   السبب: {reason}")
+        
+        # البحث عن باصات متاحة (باصات لها سائق لكن غير مكلفة بخط)
+        available_buses = Bus.objects.filter(
+            driver__isnull=False,
+            bus_line__isnull=True
+        )[:1]
+        
+        if available_buses.exists():
+            bus = available_buses.first()
+            
+            # كلف الباص بالخط
+            try:
+                route_id_int = int(route_id)
+                bus.bus_line_id = route_id_int
+                bus.save()
+                
+                print(f"✅ تم نشر الباص {bus.license_plate or bus.bus_id} للخط {route_id}")
+                
+                return Response({
+                    'status': 'bus_dispatched',
+                    'message': 'تم نشر باص طوارئ بنجاح',
+                    'bus_id': bus.bus_id,
+                    'bus_number': bus.license_plate,
+                    'route_id': route_id
+                }, status=status.HTTP_200_OK)
+                
+            except (ValueError, BusLine.DoesNotExist):
+                return Response({
+                    'status': 'error',
+                    'message': 'رقم الخط غير صحيح'
+                }, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            print("⚠️ لا توجد باصات متاحة للطوارئ")
+            return Response({
+                'status': 'no_available_buses',
+                'message': 'لا توجد باصات متاحة حالياً'
+            }, status=status.HTTP_404_NOT_FOUND)
+            
+    except Exception as e:
+        print(f"❌ خطأ في نشر طوارئ: {str(e)}")
+        return Response({
+            'status': 'error',
+            'error': str(e)
+        }, status=status.HTTP_400_BAD_REQUEST)

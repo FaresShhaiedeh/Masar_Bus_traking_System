@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../models/upcoming_stop.dart';
 
 class UpcomingStopsWidget extends StatelessWidget {
   final BusStopInfo? busStopInfo;
+  final Function(LatLng position, String stopName)? onStopSelected;
 
   const UpcomingStopsWidget({
     Key? key,
     required this.busStopInfo,
+    this.onStopSelected,
   }) : super(key: key);
 
   String _formatExpectedTime(int minutes) {
@@ -120,13 +123,22 @@ class UpcomingStopsWidget extends StatelessWidget {
                   final stop = busStopInfo!.upcomingStops[index];
                   final isFirst = index == 0;
                   
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    color: isFirst ? Colors.green.shade50 : Colors.transparent,
-                    child: Row(
+                  return InkWell(
+                    onTap: () {
+                      if (onStopSelected != null) {
+                        onStopSelected!(
+                          stop.stop.position,
+                          stop.stop.name,
+                        );
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      color: isFirst ? Colors.green.shade50 : Colors.transparent,
+                      child: Row(
                       children: [
                         // Stop number indicator
                         Container(
@@ -219,6 +231,7 @@ class UpcomingStopsWidget extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
                   );
                 },
               ),

@@ -52,6 +52,7 @@ dependencies:
   geolocator: ^14.0.2
   flutter_launcher_icons: ^0.13.1
   provider: ^6.1.2
+  connectivity_plus: ^6.1.2  # --- للتحقق من الاتصال بالإنترنت
 
 
   # 5. Local Storage / Caching

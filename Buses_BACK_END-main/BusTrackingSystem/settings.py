@@ -35,6 +35,7 @@ ALLOWED_HOSTS = [h.strip() for h in ALLOWED_HOSTS_STR.split(',') if h.strip()]
 if DEBUG:
     ALLOWED_HOSTS.extend([
         '.ngrok-free.app',
+        'host.docker.internal',
         '.ngrok.io',
         '.ngrok-free.dev',
         'recognizable-abbey-untoasted.ngrok-free.dev',
@@ -96,6 +97,18 @@ CORS_ALLOW_CREDENTIALS = True
 # For development with mobile apps
 if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = True
+    CORS_ALLOW_HEADERS = [
+        'accept',
+        'accept-encoding',
+        'authorization',
+        'content-type',
+        'dnt',
+        'origin',
+        'user-agent',
+        'x-csrftoken',
+        'x-requested-with',
+        'ngrok-skip-browser-warning',
+    ]
 
 # Application definition
 
@@ -118,6 +131,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    'bus_tracking.middleware.NgrokHeaderMiddleware',  # Handle ngrok headers
     'django.contrib.sessions.middleware.SessionMiddleware', 
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

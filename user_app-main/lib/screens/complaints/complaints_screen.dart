@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'bloc/complaints_bloc.dart';
+import '../../utils/custom_snackbar.dart';
 
 class ComplaintsScreen extends StatelessWidget {
   const ComplaintsScreen({super.key});
@@ -64,43 +65,13 @@ class _ComplaintsViewState extends State<ComplaintsView> {
     return BlocListener<ComplaintsBloc, ComplaintsState>(
       listener: (context, state) {
         if (state is ComplaintSubmissionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Row(
-                children: [
-                  Icon(Icons.check_circle, color: Colors.white),
-                  SizedBox(width: 12),
-                  Text('تم استلام ملاحظتك بنجاح'),
-                ],
-              ),
-              backgroundColor: Colors.green,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          );
+          CustomSnackBar.success(context, 'تم استلام ملاحظتك بنجاح');
           Future.delayed(const Duration(seconds: 2), () {
-            if (mounted) Navigator.of(context).pop();
+            if (context.mounted) Navigator.of(context).pop();
           });
         }
         if (state is ComplaintSubmissionFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.error_outline, color: Colors.white),
-                  const SizedBox(width: 12),
-                  Text('حدث خطأ: ${state.errorMessage}'),
-                ],
-              ),
-              backgroundColor: Colors.red,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          );
+          CustomSnackBar.error(context, 'حدث خطأ: ${state.errorMessage}');
         }
       },
       child: Scaffold(

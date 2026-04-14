@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../repositories/transport_repository.dart';
 import '../main_map/main_map_screen.dart';
 import 'bloc/routes_bloc.dart';
@@ -52,11 +54,7 @@ class RoutesView extends StatelessWidget {
 
   Widget _buildContent(BuildContext context, RoutesState state) {
     if (state is RoutesInitial) {
-      return const Center(
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2C3E50)),
-        ),
-      );
+      return _buildRoutesSkeletonLoading();
     }
 
     if (state is RoutesLoadSuccess) {
@@ -78,10 +76,21 @@ class RoutesView extends StatelessWidget {
         );
       }
 
-      return ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: busLines.length,
-        itemBuilder: (context, index) {
+      return RefreshIndicator(
+        onRefresh: () async {
+          HapticFeedback.mediumImpact();
+          context.read<RoutesBloc>().add(LoadRoutes());
+          await Future.delayed(const Duration(milliseconds: 500));
+        },
+        color: const Color(0xFF2C3E50),
+        backgroundColor: Colors.white,
+        strokeWidth: 3,
+        displacement: 40,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          itemCount: busLines.length,
+          itemBuilder: (context, index) {
           final line = busLines[index];
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -201,6 +210,7 @@ class RoutesView extends StatelessWidget {
             ),
           );
         },
+        ),
       );
     }
 
@@ -231,5 +241,88 @@ class RoutesView extends StatelessWidget {
     }
 
     return const Center(child: Text('حدث خطأ غير متوقع'));
+  }
+
+  /// Skeleton Loading للخطوط
+  Widget _buildRoutesSkeletonLoading() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 5, // عدد العناصر الوهمية
+      itemBuilder: (context, index) {
+        return Shimmer.fromColors(
+          baseColor: Colors.grey[300]!,
+          highlightColor: Colors.grey[100]!,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                // أيقونة الخط
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                // معلومات الخط
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 120,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Container(
+                            width: 60,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Container(
+                            width: 60,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // السهم
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

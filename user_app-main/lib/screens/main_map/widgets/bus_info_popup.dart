@@ -3,8 +3,10 @@ import 'package:geolocator/geolocator.dart';
 import '../../../models/bus.dart';
 import '../../../models/bus_stop.dart';
 import '../../../services/tracking_service.dart';
+import 'package:intl/intl.dart';
+import 'dart:async';
 
-class BusInfoPopup extends StatelessWidget {
+class BusInfoPopup extends StatefulWidget {
   final Bus bus;
   final TrackingService? trackingService;
   final List<BusStop>? busStops;
@@ -16,15 +18,39 @@ class BusInfoPopup extends StatelessWidget {
     this.busStops,
   }) : super(key: key);
 
+  @override
+  State<BusInfoPopup> createState() => _BusInfoPopupState();
+}
+
+class _BusInfoPopupState extends State<BusInfoPopup> {
+  Timer? _updateTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // Update the time display every 10 seconds
+    _updateTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _updateTimer?.cancel();
+    super.dispose();
+  }
+
   /// حساب المسافة من أقرب محطة
   double? _getNearestStopDistance() {
-    if (busStops == null || busStops!.isEmpty) return null;
+    if (widget.busStops == null || widget.busStops!.isEmpty) return null;
 
     double minDistance = double.infinity;
-    for (final stop in busStops!) {
+    for (final stop in widget.busStops!) {
       final distance = Geolocator.distanceBetween(
-        bus.position.latitude,
-        bus.position.longitude,
+        widget.bus.position.latitude,
+        widget.bus.position.longitude,
         stop.position.latitude,
         stop.position.longitude,
       );
@@ -38,7 +64,7 @@ class BusInfoPopup extends StatelessWidget {
   /// الحصول على الحالة الديناميكية للباص
   BusStatus _getDynamicStatus() {
     final nearestDistance = _getNearestStopDistance();
-    return bus.getDynamicStatus(nearestStopDistance: nearestDistance);
+    return widget.bus.getDynamicStatus(nearestStopDistance: nearestDistance);
   }
 
   /// الحصول على أيقونة مناسبة للحالة
@@ -92,6 +118,26 @@ class BusInfoPopup extends StatelessWidget {
         return Colors.grey;
       case BusStatus.UNKNOWN:
         return Colors.grey;
+    }
+  }
+
+  /// Format time difference in Arabic
+  String _formatTimeAgo(DateTime? dateTime) {
+    if (dateTime == null) return 'غير معروف';
+    
+    final now = DateTime.now();
+    final difference = now.difference(dateTime);
+    
+    if (difference.inSeconds < 10) {
+      return 'الآن';
+    } else if (difference.inSeconds < 60) {
+      return 'منذ ${difference.inSeconds} ثانية';
+    } else if (difference.inMinutes < 60) {
+      return 'منذ ${difference.inMinutes} دقيقة';
+    } else if (difference.inHours < 24) {
+      return 'منذ ${difference.inHours} ساعة';
+    } else {
+      return 'منذ ${difference.inDays} يوم';
     }
   }
 
@@ -194,7 +240,7 @@ class BusInfoPopup extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              bus.licensePlate,
+                              widget.bus.licensePlate,
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -264,6 +310,89 @@ class BusInfoPopup extends StatelessWidget {
                     );
                   },
                 ),
+                const SizedBox(height: 10),
+                // Speed info
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF5F7FA),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2C3E50).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.speed,
+                          color: Color(0xFF2C3E50),
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'السرعة الحالية',
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 10,
+                              ),
+                            ),
+                            Text(
+                              '${widget.bus.currentSpeed.toStringAsFixed(0)} كم/س',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF2C3E50),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (widget.bus.lastUpdate != null) ...[
+                  const SizedBox(height: 10),
+                  // Last update time
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[100],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.access_time,
+                          size: 14,
+                          color: Colors.grey[600],
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'آخر تحديث: ${_formatTimeAgo(widget.bus.lastUpdate)}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey[700],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

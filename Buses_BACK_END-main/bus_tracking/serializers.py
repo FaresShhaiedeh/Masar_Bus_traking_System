@@ -38,7 +38,18 @@ class BusLineStopSerializer(serializers.ModelSerializer):
 
 class BusLineSerializer(serializers.ModelSerializer):
     stops = BusLineStopSerializer(source='line_stops', many=True, read_only=True)
-    stops_count = serializers.IntegerField(source='line_stops.count', read_only=True)
+    stops_count = serializers.SerializerMethodField()
+
+    def get_stops_count(self, obj):
+        prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('line_stops')
+        if prefetched is not None:
+            return len(prefetched)
+
+        annotated_count = getattr(obj, 'stops_count', None)
+        if annotated_count is not None:
+            return int(annotated_count)
+
+        return obj.line_stops.count()
     
     class Meta:
         model = BusLine
@@ -49,6 +60,60 @@ class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
         fields = ['id', 'latitude', 'longitude']
+
+
+class BusLineBriefSerializer(serializers.ModelSerializer):
+    """Compact route representation for fast bus list endpoints."""
+
+    class Meta:
+        model = BusLine
+        fields = ['route_id', 'route_name']
+
+
+class ActiveBusSerializer(serializers.ModelSerializer):
+    """Lightweight serializer used for high-volume active bus fetches."""
+
+    bus_line = BusLineBriefSerializer(read_only=True)
+    bus_line_id = serializers.IntegerField(source='bus_line.route_id', read_only=True)
+    current_location = LocationSerializer(read_only=True)
+    current_driver_name = serializers.SerializerMethodField()
+    is_active = serializers.SerializerMethodField()
+    last_update = serializers.DateTimeField(read_only=True)
+    current_speed = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Bus
+        fields = [
+            'bus_id',
+            'license_plate',
+            'qr_code_value',
+            'bus_line',
+            'bus_line_id',
+            'current_location',
+            'current_driver_name',
+            'is_active',
+            'last_update',
+            'current_speed',
+        ]
+
+    def get_current_driver_name(self, obj):
+        prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('current_driver')
+        if prefetched is not None:
+            active_driver = next((driver for driver in prefetched if driver.is_active), None)
+            return active_driver.driver_name if active_driver else None
+
+        driver = obj.current_driver.filter(is_active=True).only('driver_name').first()
+        return driver.driver_name if driver else None
+
+    def get_is_active(self, obj):
+        last_update = getattr(obj, 'last_update', None)
+        if not last_update:
+            return False
+        return last_update >= timezone.now() - timedelta(seconds=60)
+
+    def get_current_speed(self, obj):
+        speed = getattr(obj, 'current_speed', None)
+        return float(speed) if speed is not None else 0
 
 class BusSerializer(serializers.ModelSerializer):
     # This field is for READING (GET requests). It shows the full nested object.
@@ -72,11 +137,39 @@ class BusSerializer(serializers.ModelSerializer):
     is_active = serializers.SerializerMethodField()
     last_update = serializers.SerializerMethodField()
     current_speed = serializers.SerializerMethodField()
+
+    def _get_latest_log_fields(self, obj):
+        """
+        Return latest timestamp/speed either from queryset annotations or cached DB lookup.
+        """
+        if hasattr(obj, 'last_update'):
+            return getattr(obj, 'last_update', None), getattr(obj, 'current_speed', None)
+
+        cache = self.context.setdefault('_latest_log_cache', {})
+        if obj.pk in cache:
+            return cache[obj.pk]
+
+        last_log = (
+            BusLocationLog.objects.filter(bus=obj)
+            .only('timestamp', 'speed')
+            .order_by('-timestamp')
+            .first()
+        )
+        result = (
+            last_log.timestamp if last_log else None,
+            last_log.speed if last_log else None,
+        )
+        cache[obj.pk] = result
+        return result
     
     def get_current_driver_name(self, obj):
         """Get the name of the driver assigned to this bus"""
-        # Get the first active driver assigned to this bus
-        driver = obj.current_driver.filter(is_active=True).first()
+        prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('current_driver')
+        if prefetched is not None:
+            active_driver = next((driver for driver in prefetched if driver.is_active), None)
+            return active_driver.driver_name if active_driver else None
+
+        driver = obj.current_driver.filter(is_active=True).only('driver_name').first()
         return driver.driver_name if driver else None
     
     def get_is_active(self, obj):
@@ -85,28 +178,28 @@ class BusSerializer(serializers.ModelSerializer):
         Bus is active if driver app sent location in last 1 minute
         تطبيق السائق يرسل كل 30 ثانية، فدقيقة واحدة كافية للكشف الفوري عن التوقف
         """
-        last_log = BusLocationLog.objects.filter(bus=obj).order_by('-timestamp').first()
-        if not last_log:
+        last_update, _ = self._get_latest_log_fields(obj)
+        if not last_update:
             return False
         
         # دقيقة واحدة فقط - للكشف الفوري عند توقف تطبيق السائق
         time_threshold = timezone.now() - timedelta(seconds=60)
-        is_active = last_log.timestamp >= time_threshold
+        is_active = last_update >= time_threshold
         
         return is_active
     
     def get_last_update(self, obj):
         """إرجاع وقت آخر تحديث موقع"""
-        last_log = BusLocationLog.objects.filter(bus=obj).order_by('-timestamp').first()
-        if last_log:
-            return last_log.timestamp.isoformat()
+        last_update, _ = self._get_latest_log_fields(obj)
+        if last_update:
+            return last_update.isoformat()
         return None
     
     def get_current_speed(self, obj):
         """إرجاع السرعة الحالية من آخر تحديث"""
-        last_log = BusLocationLog.objects.filter(bus=obj).order_by('-timestamp').first()
-        if last_log and last_log.speed is not None:
-            return last_log.speed
+        _, speed = self._get_latest_log_fields(obj)
+        if speed is not None:
+            return speed
         return 0
     
     # This field is for WRITING (POST/PUT requests). It accepts just the route's ID.
@@ -139,9 +232,13 @@ class BusStopSerializer(serializers.ModelSerializer):
     
     def get_routes(self, obj):
         """Get all bus routes/lines that pass through this stop"""
-        line_stops = BusLineStop.objects.filter(
-            bus_stop=obj
-        ).select_related('bus_line').order_by('bus_line__route_name', 'order')
+        prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('stop_lines')
+        if prefetched is not None:
+            line_stops = sorted(prefetched, key=lambda ls: (ls.bus_line.route_name, ls.order))
+        else:
+            line_stops = BusLineStop.objects.filter(
+                bus_stop=obj
+            ).select_related('bus_line').order_by('bus_line__route_name', 'order')
         
         return [
             {
@@ -155,6 +252,16 @@ class BusStopSerializer(serializers.ModelSerializer):
     def get_lines(self, obj):
         """Get all bus lines that pass through this stop with order info (backward compatibility)"""
         return self.get_routes(obj)
+
+
+class BusStopLiteSerializer(serializers.ModelSerializer):
+    """Lightweight bus stop payload for map/list startup paths."""
+
+    location = LocationSerializer(read_only=True)
+
+    class Meta:
+        model = BusStop
+        fields = ['stop_id', 'stop_name', 'location']
 
 class BusStopWithOrderSerializer(serializers.ModelSerializer):
     """Deprecated - use BusLineStopSerializer instead"""
@@ -176,9 +283,38 @@ class AlertSerializer(serializers.ModelSerializer):
         fields = '__all__'
         depth = 1
 
+
+class AlertListSerializer(serializers.ModelSerializer):
+    """Compact alert serializer for dashboard polling."""
+
+    bus = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Alert
+        fields = ['alert_id', 'alert_type', 'message', 'timestamp', 'is_resolved', 'bus']
+
+    def get_bus(self, obj):
+        if not obj.bus_id:
+            return None
+        return {
+            'bus_id': obj.bus.bus_id,
+            'license_plate': obj.bus.license_plate,
+        }
+
+
+class DriverAssignedBusSerializer(serializers.ModelSerializer):
+    """Compact bus snapshot for driver list endpoints."""
+
+    bus_line = BusLineBriefSerializer(read_only=True)
+    bus_line_id = serializers.IntegerField(source='bus_line.route_id', read_only=True)
+
+    class Meta:
+        model = Bus
+        fields = ['bus_id', 'license_plate', 'bus_line', 'bus_line_id']
+
 class DriverSerializer(serializers.ModelSerializer):
     # For reading - show full bus details
-    assigned_bus_details = BusSerializer(source='assigned_bus', read_only=True)
+    assigned_bus_details = DriverAssignedBusSerializer(source='assigned_bus', read_only=True)
     
     # For writing - accept just the bus ID
     assigned_bus_id = serializers.PrimaryKeyRelatedField(
@@ -206,6 +342,27 @@ class DriverSerializer(serializers.ModelSerializer):
         if hasattr(obj, 'access_key') and obj.access_key:
             return obj.access_key.access_code
         return None
+
+    def _get_last_activity_ts(self, obj):
+        annotated_last_activity = getattr(obj, 'last_activity_ts', None)
+        if annotated_last_activity is not None:
+            return annotated_last_activity
+
+        if not obj.assigned_bus_id:
+            return None
+
+        cache = self.context.setdefault('_driver_last_activity_cache', {})
+        if obj.assigned_bus_id in cache:
+            return cache[obj.assigned_bus_id]
+
+        ts = (
+            BusLocationLog.objects.filter(bus_id=obj.assigned_bus_id)
+            .order_by('-timestamp')
+            .values_list('timestamp', flat=True)
+            .first()
+        )
+        cache[obj.assigned_bus_id] = ts
+        return ts
     
     def get_is_active(self, obj):
         """
@@ -215,18 +372,14 @@ class DriverSerializer(serializers.ModelSerializer):
         """
         if not obj.assigned_bus:
             return False
-        
-        # Check for recent location update from the assigned bus
-        last_log = BusLocationLog.objects.filter(
-            bus=obj.assigned_bus
-        ).order_by('-timestamp').first()
-        
-        if not last_log:
+
+        last_activity_ts = self._get_last_activity_ts(obj)
+        if not last_activity_ts:
             return False
         
         # Active if last update was within 60 seconds (driver app sends every 30s)
         time_threshold = timezone.now() - timedelta(seconds=60)
-        return last_log.timestamp >= time_threshold
+        return last_activity_ts >= time_threshold
     
     def get_last_activity(self, obj):
         """
@@ -234,13 +387,10 @@ class DriverSerializer(serializers.ModelSerializer):
         """
         if not obj.assigned_bus:
             return None
-        
-        last_log = BusLocationLog.objects.filter(
-            bus=obj.assigned_bus
-        ).order_by('-timestamp').first()
-        
-        if last_log:
-            return last_log.timestamp.isoformat()
+
+        last_activity_ts = self._get_last_activity_ts(obj)
+        if last_activity_ts:
+            return last_activity_ts.isoformat()
         return None
 
 

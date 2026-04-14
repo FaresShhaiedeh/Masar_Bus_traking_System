@@ -1,0 +1,266 @@
+{
+  "name": "Complaints Intake, Evaluation & Solutions - Latakia",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "complaints-intake-ai",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook Complaint Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260],
+      "webhookId": "complaints-intake-ai",
+      "notesInFlow": true,
+      "notes": "Receives complaints in real-time from app/backend"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */15 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Schedule Pending Complaints Poll",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 520],
+      "notesInFlow": true,
+      "notes": "Polls pending complaints every 15 minutes"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/complaints/pending/",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "3",
+      "name": "Fetch Pending Complaints",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 520],
+      "notesInFlow": true,
+      "notes": "Gets complaints with status PENDING from Django"
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputs = $input.all();\nconst normalized = [];\n\nfunction pushComplaint(raw, sourceTag = 'unknown') {\n  if (!raw || typeof raw !== 'object') return;\n\n  const complaint = raw.complaint && typeof raw.complaint === 'object' ? raw.complaint : raw;\n\n  const details = String(complaint.details || complaint.message || '').trim();\n  if (!details) return;\n\n  normalized.push({\n    json: {\n      complaint_id: complaint.complaint_id ?? complaint.id ?? null,\n      complaint_type: complaint.complaint_type || 'OTHER',\n      details,\n      bus_info: complaint.bus_info || complaint.bus || '',\n      contact_info: complaint.contact_info || complaint.phone || '',\n      status: complaint.status || 'PENDING',\n      source: complaint.source || sourceTag,\n      created_at: complaint.created_at || new Date().toISOString()\n    }\n  });\n}\n\nfor (const item of inputs) {\n  const j = item.json;\n\n  if (Array.isArray(j)) {\n    for (const row of j) pushComplaint(row, 'django_pending');\n    continue;\n  }\n\n  if (Array.isArray(j.results)) {\n    for (const row of j.results) pushComplaint(row, 'django_pending');\n    continue;\n  }\n\n  if (Array.isArray(j.data)) {\n    for (const row of j.data) pushComplaint(row, 'django_pending');\n    continue;\n  }\n\n  pushComplaint(j, 'webhook');\n}\n\nreturn normalized;"
+      },
+      "id": "4",
+      "name": "Normalize Complaint Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 380],
+      "notesInFlow": true,
+      "notes": "Normalizes webhook and API inputs into one complaint-per-item stream"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_GEMINI_API_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{\n    parts: [{\n      text: `أنت نظام ذكي لتقييم شكاوي النقل العام في اللاذقية.\\n\\nقيّم الشكوى التالية ثم اقترح حلول عملية.\\n\\nقواعدك: \\n1) استخرج شدة الشكوى: LOW أو MEDIUM أو HIGH أو CRITICAL.\\n2) أعطِ درجة أولوية من 1 إلى 10.\\n3) اقترح حلول واضحة قابلة للتنفيذ من قبل فريق التشغيل.\\n4) لا تكتب أي نص خارج JSON.\\n\\nمخطط JSON الإلزامي:\\n{\\n  \"severity_level\": \"LOW|MEDIUM|HIGH|CRITICAL\",\\n  \"priority_score\": 1,\\n  \"root_cause\": \"...\",\\n  \"suggested_solutions\": [\"...\", \"...\"],\\n  \"fast_action\": \"إجراء فوري خلال ساعة\",\\n  \"department_owner\": \"operations|maintenance|customer_service|safety\",\\n  \"requires_follow_up\": true,\\n  \"follow_up_hours\": 24\\n}\\n\\nبيانات الشكوى:\\n${JSON.stringify($json, null, 2)}`\n    }]\n  }]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "5",
+      "name": "AI Complaint Evaluator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 380],
+      "notesInFlow": true,
+      "notes": "LLM evaluates complaint severity and proposes concrete solutions"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "6",
+      "name": "Merge LLM + Complaint",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [1180, 380],
+      "notesInFlow": true,
+      "notes": "Keeps original complaint context together with LLM output"
+    },
+    {
+      "parameters": {
+        "jsCode": "const complaint = {\n  complaint_id: $json.complaint_id ?? null,\n  complaint_type: $json.complaint_type || 'OTHER',\n  details: $json.details || '',\n  bus_info: $json.bus_info || '',\n  contact_info: $json.contact_info || '',\n  source: $json.source || 'unknown',\n  created_at: $json.created_at || new Date().toISOString()\n};\n\nlet rawText = $json?.candidates?.[0]?.content?.parts?.[0]?.text || $json?.text || '';\nif (typeof rawText !== 'string') rawText = JSON.stringify(rawText || {});\n\nlet parsed;\ntry {\n  const match = rawText.match(/```json\\s*([\\s\\S]*?)\\s*```/i) || rawText.match(/({[\\s\\S]*})/);\n  parsed = JSON.parse(match ? match[1] : rawText);\n} catch (e) {\n  parsed = {};\n}\n\nconst severityRaw = String(parsed.severity_level || 'MEDIUM').toUpperCase();\nconst allowedSeverity = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];\nconst severityLevel = allowedSeverity.includes(severityRaw) ? severityRaw : 'MEDIUM';\n\nconst severityToScore = { LOW: 3, MEDIUM: 5, HIGH: 8, CRITICAL: 10 };\nconst priorityScore = Math.max(1, Math.min(10, Number(parsed.priority_score || severityToScore[severityLevel] || 5)));\n\nlet suggestedSolutions = Array.isArray(parsed.suggested_solutions) ? parsed.suggested_solutions : [];\nif (!suggestedSolutions.length) {\n  suggestedSolutions = [\n    'التحقق الميداني من الشكوى خلال اليوم',\n    'التواصل مع السائق/المشرف المعني',\n    'إبلاغ المشتكي بتحديث الإجراء المتخذ'\n  ];\n}\n\nconst rootCause = parsed.root_cause || 'يلزم تحقق تشغيلي لتأكيد السبب الجذري';\nconst fastAction = parsed.fast_action || 'فتح مهمة متابعة عاجلة مع فريق التشغيل';\nconst departmentOwner = parsed.department_owner || (complaint.complaint_type === 'BUS_CLEANLINESS' ? 'maintenance' : 'operations');\nconst requiresFollowUp = Boolean(parsed.requires_follow_up ?? true);\nconst followUpHours = Math.max(1, Number(parsed.follow_up_hours || 24));\n\nfunction extractRouteId(text) {\n  const raw = String(text || '');\n  const patterns = [\n    /(?:route|line|خط)\\s*[:#-]?\\s*(\\d{1,3})/i,\n    /(?:رقم\\s*الخط)\\s*[:#-]?\\s*(\\d{1,3})/i,\n    /\\b(\\d{1,3})\\b/\n  ];\n  for (const re of patterns) {\n    const m = raw.match(re);\n    if (m) return Number(m[1]);\n  }\n  return null;\n}\n\nconst routeIdCandidate = extractRouteId(complaint.bus_info);\nconst dispatchEligibleTypes = ['ROUTE_ISSUE', 'BUS_DELAY', 'RECKLESS_DRIVING'];\nconst shouldDispatchEmergency = (severityLevel === 'CRITICAL' || priorityScore >= 9)\n  && dispatchEligibleTypes.includes(complaint.complaint_type)\n  && Number.isFinite(routeIdCandidate);\n\nconst adminNotes = [\n  `AI Severity: ${severityLevel} (priority ${priorityScore}/10)`,\n  `Root cause: ${rootCause}`,\n  `Fast action: ${fastAction}`,\n  `Solutions: ${suggestedSolutions.join(' | ')}`,\n  `Owner: ${departmentOwner}`,\n  `Follow-up: ${requiresFollowUp ? `${followUpHours}h` : 'No follow-up'}`\n].join('\\n');\n\nreturn {\n  json: {\n    complaint_id: complaint.complaint_id,\n    complaint_type: complaint.complaint_type,\n    details: complaint.details,\n    bus_info: complaint.bus_info,\n    contact_info: complaint.contact_info,\n    source: complaint.source,\n    created_at: complaint.created_at,\n    evaluated_at: new Date().toISOString(),\n    ai_assessment: {\n      severity_level: severityLevel,\n      priority_score: priorityScore,\n      root_cause: rootCause,\n      suggested_solutions: suggestedSolutions,\n      fast_action: fastAction,\n      department_owner: departmentOwner,\n      requires_follow_up: requiresFollowUp,\n      follow_up_hours: followUpHours\n    },\n    operational_recommendation: {\n      should_dispatch_emergency: shouldDispatchEmergency,\n      route_id_candidate: routeIdCandidate,\n      reason: `Complaint ${complaint.complaint_type} escalated (${severityLevel})`\n    },\n    admin_notes_suggestion: adminNotes\n  }\n};"
+      },
+      "id": "7",
+      "name": "Parse Evaluation + Build Solutions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 380],
+      "notesInFlow": true,
+      "notes": "Parses AI JSON, builds solution package, and detects critical escalations"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.operational_recommendation.should_dispatch_emergency }}",
+              "operation": "isTrue"
+            }
+          ]
+        }
+      },
+      "id": "8",
+      "name": "If Critical Route Issue",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1660, 380],
+      "notesInFlow": true,
+      "notes": "Escalates only critical route-related complaints"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/emergency-dispatch/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ route_id: $json.operational_recommendation.route_id_candidate, reason: $json.operational_recommendation.reason }) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "9",
+      "name": "Dispatch Emergency Bus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1900, 300],
+      "notesInFlow": true,
+      "notes": "Calls Django emergency dispatch for critical complaints with route id"
+    }
+  ],
+  "connections": {
+    "Webhook Complaint Intake": {
+      "main": [
+        [
+          {
+            "node": "Normalize Complaint Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Pending Complaints Poll": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pending Complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Pending Complaints": {
+      "main": [
+        [
+          {
+            "node": "Normalize Complaint Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Complaint Input": {
+      "main": [
+        [
+          {
+            "node": "AI Complaint Evaluator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge LLM + Complaint",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Complaint Evaluator": {
+      "main": [
+        [
+          {
+            "node": "Merge LLM + Complaint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge LLM + Complaint": {
+      "main": [
+        [
+          {
+            "node": "Parse Evaluation + Build Solutions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Evaluation + Build Solutions": {
+      "main": [
+        [
+          {
+            "node": "If Critical Route Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Critical Route Issue": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Emergency Bus",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": []
+}

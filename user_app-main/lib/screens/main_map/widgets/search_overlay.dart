@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import '../main_map_screen.dart';
@@ -6,6 +7,7 @@ import '../../../repositories/transport_repository.dart';
 import '../../../models/bus.dart';
 import '../../../models/bus_stop.dart';
 import '../../../models/bus_line.dart';
+import '../../../services/recent_searches_service.dart';
 
 /// فلتر البحث المخصص
 enum SearchFilter { all, buses, lines, stops }
@@ -45,13 +47,22 @@ class _SearchOverlayState extends State<SearchOverlay> {
   List<Bus> _filteredBuses = [];
   List<BusStop> _filteredStops = [];
   List<BusLine> _filteredLines = [];
+  List<String> _recentSearches = [];
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
+    _loadRecentSearches();
     _updateFilteredData();
     _searchController.addListener(_onSearchChanged);
+  }
+
+  Future<void> _loadRecentSearches() async {
+    await RecentSearchesService.init();
+    setState(() {
+      _recentSearches = RecentSearchesService.getSearches();
+    });
   }
 
   void _onSearchChanged() {
@@ -256,6 +267,12 @@ class _SearchOverlayState extends State<SearchOverlay> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
+                  // Recent Searches Section - يظهر فقط عندما يكون حقل البحث فارغ
+                  if (_searchQuery.isEmpty && _recentSearches.isNotEmpty) ...[
+                    _buildRecentSearchesSection(),
+                    const SizedBox(height: 24),
+                  ],
+                  
                   // Section: Bus Stops
                   if (_filteredStops.isNotEmpty) ...[
                     _buildSectionHeader('المحطات (${_filteredStops.length})'),
@@ -273,6 +290,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                           stop.name,
                           distance != null ? _formatDistance(distance) : 'موقف',
                           onTap: () {
+                            _saveSearch(stop.name);
                             Navigator.pop(context, SearchResult.stop(stop.id));
                           },
                         ),
@@ -303,6 +321,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                           _getBusStatusColor(bus.status),
                           distance != null ? _formatDistance(distance) : null,
                           onTap: () {
+                            _saveSearch(bus.licensePlate);
                             Navigator.pop(context, SearchResult.bus(bus.id));
                           },
                         ),
@@ -330,6 +349,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                           isActive,
                           activeBusCount: activeBusCount,
                           onTap: () {
+                            _saveSearch(line.name);
                             Navigator.pop(context, SearchResult.line(line.id));
                           },
                         ),
@@ -360,6 +380,119 @@ class _SearchOverlayState extends State<SearchOverlay> {
           ],
         ),
       ),
+    );
+  }
+
+  /// حفظ البحث في القائمة الأخيرة
+  Future<void> _saveSearch(String query) async {
+    await RecentSearchesService.addSearch(query);
+  }
+
+  /// بناء قسم البحث الأخير
+  Widget _buildRecentSearchesSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2C3E50).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.history,
+                    size: 18,
+                    color: Color(0xFF2C3E50),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'البحث الأخير',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C3E50),
+                  ),
+                ),
+              ],
+            ),
+            TextButton(
+              onPressed: () async {
+                HapticFeedback.lightImpact();
+                await RecentSearchesService.clearAll();
+                setState(() {
+                  _recentSearches = [];
+                });
+              },
+              child: const Text(
+                'مسح الكل',
+                style: TextStyle(
+                  color: Color(0xFFE74C3C),
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: _recentSearches.map((search) {
+            return GestureDetector(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _searchController.text = search;
+              },
+              onLongPress: () async {
+                HapticFeedback.mediumImpact();
+                await RecentSearchesService.removeSearch(search);
+                setState(() {
+                  _recentSearches = RecentSearchesService.getSearches();
+                });
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade200),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.history,
+                      size: 16,
+                      color: Colors.grey[500],
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      search,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF2C3E50),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 

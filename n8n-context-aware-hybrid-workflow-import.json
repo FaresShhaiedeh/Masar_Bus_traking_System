@@ -1,0 +1,644 @@
+{
+  "name": "Context-Aware Hybrid Fleet Management",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */20 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Every 20 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [220, 380],
+      "notesInFlow": true,
+      "notes": "Runs one prediction cycle every 20 minutes"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/bus-lines/",
+        "options": {}
+      },
+      "id": "fetch-bus-lines",
+      "name": "Fetch Bus Lines API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 270],
+      "notesInFlow": true,
+      "notes": "Pulls route and ordered stops via Django API (MSSQL-free workflow)"
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "Latakia,SY"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "en"
+            },
+            {
+              "name": "appid",
+              "value": "YOUR_OPENWEATHER_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fetch-weather",
+      "name": "Fetch Live Weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 500],
+      "notesInFlow": true,
+      "notes": "Fetches live weather for demand modulation"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/buses/active/",
+        "options": {}
+      },
+      "id": "fetch-active-buses",
+      "name": "Fetch Active Buses API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 620],
+      "notesInFlow": true,
+      "notes": "Fetches active buses to compute current fleet per route"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst buses = [];\n\nfor (const item of rows) {\n  const j = item.json;\n  if (Array.isArray(j)) buses.push(...j);\n  else if (Array.isArray(j.results)) buses.push(...j.results);\n  else buses.push(j);\n}\n\nconst busesPerRoute = {};\nfor (const bus of buses) {\n  const routeId = bus?.bus_line?.route_id ?? bus?.bus_line_id ?? bus?.bus_line;\n  if (routeId === null || routeId === undefined) continue;\n  const key = String(routeId);\n  busesPerRoute[key] = (busesPerRoute[key] || 0) + 1;\n}\n\nreturn { json: { buses_per_route: busesPerRoute } };"
+      },
+      "id": "summarize-active-buses",
+      "name": "Summarize Active Buses",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 620],
+      "notesInFlow": true,
+      "notes": "Converts active bus list into a single per-route count map"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {}
+      },
+      "id": "merge-stop-weather",
+      "name": "Merge Stop And Weather",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [760, 380],
+      "notesInFlow": true,
+      "notes": "Attaches weather payload to each stop row"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {}
+      },
+      "id": "merge-weather-with-bus-counts",
+      "name": "Merge Weather With Bus Counts",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [1010, 380],
+      "notesInFlow": true,
+      "notes": "Merges route+weather rows with a single buses-per-route map"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst hour = now.getHours();\nconst dow = now.getDay();\nconst hourAngle = (2 * Math.PI * hour) / 24;\nconst dowAngle = (2 * Math.PI * dow) / 7;\n\nconst inputItems = $input.all();\nconst busesPerRoute = inputItems[0]?.json?.buses_per_route || {};\n\nconst weatherMain = inputItems[0]?.json?.weather?.[0]?.main || 'Unknown';\nconst weatherDescription = inputItems[0]?.json?.weather?.[0]?.description || 'Unknown';\nconst tempC = inputItems[0]?.json?.main?.temp ?? 20;\nconst humidity = inputItems[0]?.json?.main?.humidity ?? 50;\nconst rain1h = inputItems[0]?.json?.rain?.['1h'] ?? 0;\n\nconst overpassBaseUrls = [\n  'https://overpass-api.de/api/interpreter',\n  'https://overpass.kumi.systems/api/interpreter',\n  'https://overpass.openstreetmap.ru/api/interpreter'\n];\n\nconst outputs = [];\n\nfor (const item of inputItems) {\n  const row = item.json;\n  const candidateRoutes = [];\n\n  if (Array.isArray(row.results)) candidateRoutes.push(...row.results);\n  else if (Array.isArray(row.data)) candidateRoutes.push(...row.data);\n  else if (Array.isArray(row)) candidateRoutes.push(...row);\n  else if (row.route_id || row.stops) candidateRoutes.push(row);\n\n  for (const route of candidateRoutes) {\n    const routeId = route.route_id;\n    const routeName = route.route_name || `Route ${routeId}`;\n    const currentBuses = Number(busesPerRoute[String(routeId)] || route.current_buses || 0);\n    const stops = Array.isArray(route.stops) ? route.stops : [];\n\n    for (const stop of stops) {\n      const lat = Number(stop.latitude);\n      const lon = Number(stop.longitude);\n      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;\n\n      const radiusMeters = 120;\n      const overpassQuery = [\n        '[out:json][timeout:12];',\n        '(',\n        `node(around:${radiusMeters},${lat},${lon})[amenity~\\\"university|school|college\\\"];`,\n        `node(around:${radiusMeters},${lat},${lon})[amenity~\\\"hospital|clinic|pharmacy\\\"];`,\n        `node(around:${radiusMeters},${lat},${lon})[shop];`,\n        `node(around:${radiusMeters},${lat},${lon})[public_transport];`,\n        `node(around:${radiusMeters},${lat},${lon})[highway=bus_stop];`,\n        ');',\n        'out tags;'\n      ].join('\\n');\n\n      const endpoint = overpassBaseUrls[Math.floor(Math.random() * overpassBaseUrls.length)];\n\n      outputs.push({\n        json: {\n          stop_id: stop.stop_id || stop.id,\n          stop_name: stop.stop_name || stop.name || 'Unknown Stop',\n          latitude: lat,\n          longitude: lon,\n          route_id: routeId,\n          route_name: routeName,\n          current_buses: currentBuses,\n          temporal: {\n            hour,\n            day_of_week: dow,\n            hour_sin: Number(Math.sin(hourAngle).toFixed(6)),\n            hour_cos: Number(Math.cos(hourAngle).toFixed(6)),\n            dow_sin: Number(Math.sin(dowAngle).toFixed(6)),\n            dow_cos: Number(Math.cos(dowAngle).toFixed(6)),\n            is_peak_morning: hour >= 6 && hour <= 9,\n            is_peak_evening: hour >= 14 && hour <= 18\n          },\n          weather: {\n            main: weatherMain,\n            description: weatherDescription,\n            temp_c: tempC,\n            humidity,\n            rain_1h_mm: rain1h\n          },\n          overpass_url: `${endpoint}?data=${encodeURIComponent(overpassQuery)}`\n        }\n      });\n    }\n  }\n}\n\nif (!outputs.length) {\n  throw new Error('No stop contexts were generated. Verify /api/bus-lines/ returns routes with stops.');\n}\n\nreturn outputs;"
+      },
+      "id": "prepare-stop-context",
+      "name": "Prepare Stop Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1260, 380],
+      "notesInFlow": true,
+      "notes": "Injects cyclical time features and builds Overpass query URL"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.overpass_url}}",
+        "options": {
+          "timeout": 12000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "fetch-osm",
+      "name": "Fetch OSM Nearby POI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1510, 380],
+      "notesInFlow": true,
+      "notes": "Fetches place identity with timeout-tolerant behavior and no hard-fail"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "id": "merge-osm-context",
+      "name": "Merge OSM With Stop Context",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [1760, 380],
+      "notesInFlow": true,
+      "notes": "Merges Overpass response with original stop context by item position"
+    },
+    {
+      "parameters": {
+        "jsCode": "let payload = $json;\nif (typeof payload === 'string') {\n  try {\n    payload = JSON.parse(payload);\n  } catch (e) {\n    payload = {};\n  }\n}\n\nconst elements = Array.isArray(payload.elements) ? payload.elements : [];\n\nlet universities = 0;\nlet hospitals = 0;\nlet markets = 0;\nlet transit = 0;\n\nfor (const el of elements) {\n  const tags = el.tags || {};\n  const amenity = (tags.amenity || '').toLowerCase();\n  const shop = (tags.shop || '').toLowerCase();\n  const publicTransport = (tags.public_transport || '').toLowerCase();\n  const highway = (tags.highway || '').toLowerCase();\n\n  if (amenity === 'university' || amenity === 'school' || amenity === 'college') universities += 1;\n  if (amenity === 'hospital' || amenity === 'clinic' || amenity === 'pharmacy') hospitals += 1;\n  if (shop) markets += 1;\n  if (publicTransport || highway === 'bus_stop') transit += 1;\n}\n\nconst stopContext = {\n  stop_id: $json.stop_id,\n  stop_name: $json.stop_name,\n  latitude: $json.latitude,\n  longitude: $json.longitude,\n  route_id: $json.route_id,\n  route_name: $json.route_name,\n  current_buses: Number($json.current_buses || 0),\n  temporal: $json.temporal || {},\n  weather: $json.weather || {},\n  osm_context: {\n    universities,\n    hospitals,\n    markets,\n    transit_nodes: transit\n  },\n  osm_ok: elements.length > 0\n};\n\nconst rainBoost = Number(stopContext.weather.rain_1h_mm || 0) > 0 ? 1.25 : 1.0;\nconst peakBoost = (stopContext.temporal.is_peak_morning || stopContext.temporal.is_peak_evening) ? 1.35 : 1.0;\nconst placeScore = universities * 20 + hospitals * 18 + markets * 8 + transit * 6;\n\nstopContext.context_score = Number((placeScore * rainBoost * peakBoost).toFixed(2));\n\nreturn { json: stopContext };"
+      },
+      "id": "parse-osm",
+      "name": "Parse OSM And Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2010, 380],
+      "notesInFlow": true,
+      "notes": "Builds place identity features and a context score per stop"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst grouped = new Map();\n\nfor (const row of rows) {\n  const key = String(row.route_id);\n  if (!grouped.has(key)) {\n    grouped.set(key, {\n      route_id: row.route_id,\n      route_name: row.route_name,\n      current_buses: Number(row.current_buses || 0),\n      weather: row.weather,\n      temporal: row.temporal,\n      stop_contexts: [],\n      score_sum: 0\n    });\n  }\n\n  const g = grouped.get(key);\n  g.stop_contexts.push({\n    stop_id: row.stop_id,\n    stop_name: row.stop_name,\n    lat: row.latitude,\n    lon: row.longitude,\n    osm: row.osm_context,\n    context_score: row.context_score\n  });\n  g.score_sum += Number(row.context_score || 0);\n  g.current_buses = Math.max(g.current_buses, Number(row.current_buses || 0));\n}\n\nconst routes = [...grouped.values()].map(r => ({\n  route_id: r.route_id,\n  route_name: r.route_name,\n  current_buses: r.current_buses,\n  weather: r.weather,\n  temporal: r.temporal,\n  avg_context_score: r.stop_contexts.length ? Number((r.score_sum / r.stop_contexts.length).toFixed(2)) : 0,\n  top_stops: r.stop_contexts\n    .sort((a, b) => b.context_score - a.context_score)\n    .slice(0, 5)\n}));\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    city: 'Latakia',\n    routes\n  }\n};"
+      },
+      "id": "aggregate-routes",
+      "name": "Aggregate Route Inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2260, 380],
+      "notesInFlow": true,
+      "notes": "Aggregates stop-level context into route-level LLM input"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_GEMINI_API_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  contents: [{\n    parts: [{\n      text: `SYSTEM ROLE: You are an expert urban fleet manager for Latakia.\nYou receive route-level context fused from OSM place identity + cyclical time + live weather.\n\nTASK:\n1) Estimate waiting passengers per route now.\n2) Decide recommended buses per route.\n3) Mark priority as high|medium|low.\n4) Trigger emergency for severe overcrowding.\n\nRULES:\n- Consider university exits, hospitals, markets, and transit density from OSM features.\n- Rain and peak hours amplify demand.\n- Never return markdown, return strict JSON only.\n\nRETURN JSON SCHEMA:\n{\n  \"analysis\": \"string\",\n  \"recommendations\": [\n    {\n      \"route_id\": 1,\n      \"route_name\": \"string\",\n      \"predicted_waiting\": 0,\n      \"current_buses\": 0,\n      \"recommended_buses\": 0,\n      \"priority\": \"high|medium|low\",\n      \"reason\": \"string\"\n    }\n  ],\n  \"emergency_actions\": [\n    {\n      \"route_id\": 1,\n      \"reason\": \"string\"\n    }\n  ]\n}\n\nINPUT:\n${JSON.stringify($json, null, 2)}`\n    }]\n  }]\n}) }}",
+        "options": {}
+      },
+      "id": "call-llm",
+      "name": "Call LLM Planner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2510, 380],
+      "notesInFlow": true,
+      "notes": "LLM demand prediction and autonomous fleet decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $json;\nlet parsed;\n\ntry {\n  const text = response?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\n  const jsonMatch = text.match(/```json\\s*([\\s\\S]*?)\\s*```/) || text.match(/({[\\s\\S]*})/);\n  const jsonText = jsonMatch ? jsonMatch[1] : text;\n  parsed = JSON.parse(jsonText);\n} catch (e) {\n  parsed = {\n    analysis: 'Failed to parse LLM output',\n    recommendations: [],\n    emergency_actions: []\n  };\n}\n\nconst recommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];\nconst totalExtraBuses = recommendations.reduce((sum, r) => {\n  const current = Number(r.current_buses || 0);\n  const rec = Number(r.recommended_buses || 0);\n  return sum + Math.max(0, rec - current);\n}, 0);\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    analysis: parsed.analysis || '',\n    recommendations,\n    emergency_actions: Array.isArray(parsed.emergency_actions) ? parsed.emergency_actions : [],\n    total_extra_buses: totalExtraBuses\n  }\n};"
+      },
+      "id": "parse-llm",
+      "name": "Parse LLM Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2760, 380],
+      "notesInFlow": true,
+      "notes": "Normalizes LLM output and computes total extra buses"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/webhooks/n8n-predictions/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "send-predictions",
+      "name": "Send Predictions To Django",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3010, 290],
+      "notesInFlow": true,
+      "notes": "Pushes full LLM recommendation payload to backend"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.total_extra_buses }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "if-notify",
+      "name": "If Driver Notifications Needed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [3010, 500],
+      "notesInFlow": true,
+      "notes": "Only notify drivers when extra buses are required"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/drivers/",
+        "options": {}
+      },
+      "id": "query-drivers",
+      "name": "Query Drivers API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3260, 500],
+      "notesInFlow": true,
+      "notes": "Fetches drivers from Django API (MSSQL-free workflow)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst out = [];\n\nfor (const item of rows) {\n  const j = item.json;\n  if (Array.isArray(j)) {\n    out.push(...j);\n  } else if (Array.isArray(j.results)) {\n    out.push(...j.results);\n  } else if (Array.isArray(j.data)) {\n    out.push(...j.data);\n  } else {\n    out.push(j);\n  }\n}\n\nconst normalized = out\n  .filter(d => d && d.driver_id)\n  .filter(d => d.is_active === undefined || d.is_active === true)\n  .map(d => ({\n    driver_id: d.driver_id,\n    driver_name: d.driver_name || 'Driver',\n    phone_number: d.phone_number || '',\n    license_plate: d.assigned_bus_details?.license_plate || ''\n  }));\n\nreturn normalized.map(d => ({ json: d }));"
+      },
+      "id": "normalize-drivers",
+      "name": "Normalize Drivers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3510, 500],
+      "notesInFlow": true,
+      "notes": "Normalizes paginated or array driver API response into flat driver items"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {}
+      },
+      "id": "merge-drivers-and-plan",
+      "name": "Merge Drivers And Plan",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [3760, 500],
+      "notesInFlow": true,
+      "notes": "Combines route plan with driver pool"
+    },
+    {
+      "parameters": {
+        "jsCode": "const merged = $input.all().map(i => i.json);\nif (!merged.length) return [];\n\nconst recommendations = Array.isArray(merged[0].recommendations) ? merged[0].recommendations : [];\nconst drivers = merged\n  .filter(i => i.driver_id)\n  .map(i => ({\n    driver_id: i.driver_id,\n    driver_name: i.driver_name,\n    phone_number: i.phone_number,\n    license_plate: i.license_plate\n  }));\n\nconst priorityOrder = { high: 0, medium: 1, low: 2 };\nconst needs = recommendations\n  .map(r => ({\n    route_id: r.route_id,\n    route_name: r.route_name,\n    priority: (r.priority || 'low').toLowerCase(),\n    reason: r.reason || '',\n    extra: Math.max(0, Number(r.recommended_buses || 0) - Number(r.current_buses || 0))\n  }))\n  .filter(r => r.extra > 0)\n  .sort((a, b) => (priorityOrder[a.priority] ?? 2) - (priorityOrder[b.priority] ?? 2));\n\nconst notifications = [];\nlet idx = 0;\n\nfor (const need of needs) {\n  for (let i = 0; i < need.extra && idx < drivers.length; i++) {\n    const d = drivers[idx++];\n    notifications.push({\n      driver_id: d.driver_id,\n      route_id: need.route_id,\n      message: `Dispatch update: move to route ${need.route_name}. Priority: ${need.priority}. Reason: ${need.reason}`\n    });\n  }\n}\n\nreturn notifications.map(n => ({ json: n }));"
+      },
+      "id": "build-driver-notifications",
+      "name": "Build Driver Notifications",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [4010, 500],
+      "notesInFlow": true,
+      "notes": "Allocates drivers by route priority and builds push messages"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/driver-notifications/send/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "id": "send-driver-notifications",
+      "name": "Send Driver Notifications",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [4260, 500],
+      "notesInFlow": true,
+      "notes": "Sends one notification per driver to backend notification endpoint"
+    },
+    {
+      "parameters": {
+        "jsCode": "const recs = Array.isArray($json.recommendations) ? $json.recommendations : [];\nconst emergency = recs\n  .filter(r => Number(r.predicted_waiting || 0) >= 100 || (Number(r.recommended_buses || 0) - Number(r.current_buses || 0)) >= 2)\n  .map(r => ({\n    route_id: r.route_id,\n    reason: `Predicted waiting ${Number(r.predicted_waiting || 0)} with high overload on ${r.route_name}`\n  }));\n\nreturn emergency.map(e => ({ json: e }));"
+      },
+      "id": "build-emergency-items",
+      "name": "Build Emergency Dispatch Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3010, 660],
+      "notesInFlow": true,
+      "notes": "Creates emergency dispatch actions for overloaded routes"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/emergency-dispatch/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "id": "dispatch-emergency",
+      "name": "Dispatch Emergency Buses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3260, 660],
+      "notesInFlow": true,
+      "notes": "Calls backend emergency dispatch endpoint for critical routes"
+    }
+  ],
+  "connections": {
+    "Schedule Every 20 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Fetch Bus Lines API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Live Weather",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Active Buses API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Bus Lines API": {
+      "main": [
+        [
+          {
+            "node": "Merge Stop And Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Weather": {
+      "main": [
+        [
+          {
+            "node": "Merge Stop And Weather",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Stop And Weather": {
+      "main": [
+        [
+          {
+            "node": "Merge Weather With Bus Counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Active Buses API": {
+      "main": [
+        [
+          {
+            "node": "Summarize Active Buses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Active Buses": {
+      "main": [
+        [
+          {
+            "node": "Merge Weather With Bus Counts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Weather With Bus Counts": {
+      "main": [
+        [
+          {
+            "node": "Prepare Stop Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Stop Context": {
+      "main": [
+        [
+          {
+            "node": "Fetch OSM Nearby POI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge OSM With Stop Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch OSM Nearby POI": {
+      "main": [
+        [
+          {
+            "node": "Merge OSM With Stop Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge OSM With Stop Context": {
+      "main": [
+        [
+          {
+            "node": "Parse OSM And Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse OSM And Score": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Route Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Route Inputs": {
+      "main": [
+        [
+          {
+            "node": "Call LLM Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call LLM Planner": {
+      "main": [
+        [
+          {
+            "node": "Parse LLM Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse LLM Decision": {
+      "main": [
+        [
+          {
+            "node": "Send Predictions To Django",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If Driver Notifications Needed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Drivers And Plan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Emergency Dispatch Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Driver Notifications Needed": {
+      "main": [
+        [
+          {
+            "node": "Query Drivers API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Drivers API": {
+      "main": [
+        [
+          {
+            "node": "Normalize Drivers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Drivers": {
+      "main": [
+        [
+          {
+            "node": "Merge Drivers And Plan",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Drivers And Plan": {
+      "main": [
+        [
+          {
+            "node": "Build Driver Notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Driver Notifications": {
+      "main": [
+        [
+          {
+            "node": "Send Driver Notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Emergency Dispatch Items": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Emergency Buses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "context-aware"
+    },
+    {
+      "name": "osm"
+    },
+    {
+      "name": "llm"
+    }
+  ]
+}

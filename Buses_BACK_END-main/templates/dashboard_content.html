@@ -338,73 +338,9 @@
         crossorigin=""></script>
 
 <script>
-    // Emergency map initialization - directly in HTML
-    console.log('🚨 Emergency map init starting...');
-    console.log('Leaflet loaded?', typeof L !== 'undefined');
-    
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-            console.log('Checking map container...');
-            const mapDiv = document.getElementById('live-tracking-map');
-            const loadingDiv = document.getElementById('map-loading');
-            
-            if (!mapDiv) {
-                console.error('Map div not found!');
-                return;
-            }
-            
-            if (typeof L === 'undefined') {
-                console.error('Leaflet not loaded!');
-                if (loadingDiv) {
-                    loadingDiv.innerHTML = '<div class="text-center"><p class="text-red-500">Leaflet not loaded</p></div>';
-                }
-                return;
-            }
-            
-            try {
-                console.log('Creating map NOW...');
-                // اللاذقية - Lattakia coordinates
-                window.liveMap = L.map('live-tracking-map').setView([35.5311, 35.7795], 13);
-                
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '© OpenStreetMap'
-                }).addTo(window.liveMap);
-                
-                L.marker([35.5311, 35.7795])
-                    .addTo(window.liveMap)
-                    .bindPopup('اللاذقية')
-                    .openPopup();
-                
-                setTimeout(function() {
-                    if (loadingDiv) loadingDiv.style.display = 'none';
-                    window.liveMap.invalidateSize();
-                    console.log('✅ Emergency map ready!');
-                    
-                    // Load bus locations
-                    if (typeof fetchBusLocations === 'function') {
-                        console.log('🚌 Loading buses...');
-                        fetchBusLocations();
-                        setInterval(fetchBusLocations, 10000); // Update every 10 seconds
-                    } else {
-                        console.log('⚠️ fetchBusLocations not available yet, will retry...');
-                        setTimeout(function() {
-                            if (typeof fetchBusLocations === 'function') {
-                                fetchBusLocations();
-                                setInterval(fetchBusLocations, 10000);
-                            }
-                        }, 2000);
-                    }
-                }, 1000);
-                
-            } catch(err) {
-                console.error('Emergency map error:', err);
-                if (loadingDiv) {
-                    loadingDiv.innerHTML = '<div class="text-center text-red-500"><p>' + err.message + '</p></div>';
-                }
-            }
-        }, 2000);
-    });
+    // Legacy emergency map bootstrap disabled.
+    // The dashboard script now initializes and manages map polling to avoid duplicate work.
 </script>
 
-<script src="{% static 'js/dashboard.js' %}?v=4"></script>
+<script src="{% static 'js/dashboard.js' %}?v=5"></script>
 {% endblock content %}

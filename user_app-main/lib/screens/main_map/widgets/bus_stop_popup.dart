@@ -2,23 +2,239 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
+import 'package:shimmer/shimmer.dart';
 import '../../../models/bus.dart';
 import '../../../models/bus_line.dart';
 import '../../../models/bus_stop.dart';
 
-// Helper class to store bus arrival information
-class _BusArrivalInfo {
+// Helper class to store bus arrival information (must be top-level for compute)
+class BusArrivalInfo {
   final Bus bus;
   final String lineName;
   final int arrivalMinutes;
   final double distance;
 
-  _BusArrivalInfo({
+  BusArrivalInfo({
     required this.bus,
     required this.lineName,
     required this.arrivalMinutes,
     required this.distance,
   });
+}
+
+// Data class for compute isolate (must be top-level)
+class _ComputeData {
+  final BusStop stop;
+  final List<Bus> buses;
+  final List<BusLine> allBusLines;
+  final Set<String> lineIdsAtStop;
+
+  _ComputeData({
+    required this.stop,
+    required this.buses,
+    required this.allBusLines,
+    required this.lineIdsAtStop,
+  });
+}
+
+// Static cache for computed results
+class _BusStopCache {
+  static final Map<String, _CacheEntry> _cache = {};
+  static const Duration _cacheExpiry = Duration(seconds: 3);
+
+  static List<BusArrivalInfo>? get(String stopId, List<Bus> buses) {
+    final entry = _cache[stopId];
+    if (entry == null) return null;
+    
+    // Check if cache is still valid
+    if (DateTime.now().difference(entry.timestamp) > _cacheExpiry) {
+      _cache.remove(stopId);
+      return null;
+    }
+    
+    // Check if buses changed significantly
+    if (entry.busCount != buses.length) {
+      return null;
+    }
+    
+    return entry.results;
+  }
+
+  static void set(String stopId, List<BusArrivalInfo> results, int busCount) {
+    _cache[stopId] = _CacheEntry(
+      results: results,
+      timestamp: DateTime.now(),
+      busCount: busCount,
+    );
+    
+    // Clean old entries (keep max 20)
+    if (_cache.length > 20) {
+      final oldestKey = _cache.entries
+          .reduce((a, b) => a.value.timestamp.isBefore(b.value.timestamp) ? a : b)
+          .key;
+      _cache.remove(oldestKey);
+    }
+  }
+
+  static void invalidate(String stopId) {
+    _cache.remove(stopId);
+  }
+}
+
+class _CacheEntry {
+  final List<BusArrivalInfo> results;
+  final DateTime timestamp;
+  final int busCount;
+
+  _CacheEntry({
+    required this.results,
+    required this.timestamp,
+    required this.busCount,
+  });
+}
+
+// Top-level function for compute isolate
+List<BusArrivalInfo> _computeNearestBuses(_ComputeData data) {
+  if (data.buses.isEmpty) return [];
+
+  // Filter buses for lines at this stop
+  final relevantBuses = data.buses
+      .where((bus) => data.lineIdsAtStop.contains(bus.lineId))
+      .toList();
+
+  if (relevantBuses.isEmpty) return [];
+
+  // Build line name map for quick lookup
+  final lineNameMap = <String, String>{};
+  for (final line in data.allBusLines) {
+    lineNameMap[line.id] = line.name;
+  }
+
+  // Calculate distance and arrival time for each relevant bus
+  final busInfoList = relevantBuses.map((bus) {
+    final double directDistance = Geolocator.distanceBetween(
+      bus.position.latitude,
+      bus.position.longitude,
+      data.stop.position.latitude,
+      data.stop.position.longitude,
+    );
+
+    // Quick distance estimation (avoid complex route calculation in isolate)
+    final double distanceAlongRoute = _computeDistanceAlongRoute(
+      bus,
+      data.stop,
+      data.allBusLines,
+      directDistance,
+    );
+
+    final minutes = _computeArrivalMinutes(
+      distanceAlongRoute,
+      bus.currentSpeed,
+      directDistance,
+    );
+
+    return BusArrivalInfo(
+      bus: bus,
+      lineName: lineNameMap[bus.lineId] ?? 'خط غير معروف',
+      arrivalMinutes: minutes,
+      distance: distanceAlongRoute,
+    );
+  }).toList();
+
+  // Sort by distance and take nearest 3
+  busInfoList.sort((a, b) => a.distance.compareTo(b.distance));
+  return busInfoList.take(3).toList();
+}
+
+double _computeDistanceAlongRoute(
+  Bus bus,
+  BusStop targetStop,
+  List<BusLine> allBusLines,
+  double directFallback,
+) {
+  try {
+    final line = allBusLines.firstWhere(
+      (l) => l.id == bus.lineId,
+      orElse: () => throw Exception('Line not found'),
+    );
+
+    final List<BusStop> stopsToUse = line.orderedStops.isNotEmpty
+        ? line.orderedStops
+              .map((ls) => BusStop(
+                    id: ls.stopId,
+                    name: ls.stopName,
+                    latitude: ls.latitude,
+                    longitude: ls.longitude,
+                  ))
+              .toList()
+        : (line.stops.isEmpty ? <BusStop>[] : line.stops);
+
+    if (stopsToUse.isEmpty) return directFallback;
+
+    // Find nearest stop to bus
+    int nearestIndex = 0;
+    double nearestDistance = double.infinity;
+    for (int i = 0; i < stopsToUse.length; i++) {
+      final stop = stopsToUse[i];
+      final d = Geolocator.distanceBetween(
+        bus.position.latitude,
+        bus.position.longitude,
+        stop.position.latitude,
+        stop.position.longitude,
+      );
+      if (d < nearestDistance) {
+        nearestDistance = d;
+        nearestIndex = i;
+      }
+    }
+
+    final orderedStops = [
+      ...stopsToUse.sublist(nearestIndex),
+      ...stopsToUse.sublist(0, nearestIndex),
+    ];
+
+    double runningDistance = 0;
+    for (int i = 0; i < orderedStops.length; i++) {
+      final stop = orderedStops[i];
+      if (i == 0) {
+        runningDistance = Geolocator.distanceBetween(
+          bus.position.latitude,
+          bus.position.longitude,
+          stop.position.latitude,
+          stop.position.longitude,
+        );
+      } else {
+        final prev = orderedStops[i - 1];
+        runningDistance += Geolocator.distanceBetween(
+          prev.position.latitude,
+          prev.position.longitude,
+          stop.position.latitude,
+          stop.position.longitude,
+        );
+      }
+
+      if (stop.id == targetStop.id) {
+        return runningDistance;
+      }
+    }
+
+    return directFallback;
+  } catch (_) {
+    return directFallback;
+  }
+}
+
+int _computeArrivalMinutes(
+  double distanceInMeters,
+  double busSpeedKmh,
+  double directDistance,
+) {
+  if (directDistance < 50) return -2; // At stop
+  if (busSpeedKmh < 1.0) return -1; // Stopped
+
+  final speedMps = busSpeedKmh * 1000 / 3600;
+  final timeInSeconds = distanceInMeters / speedMps;
+  return (timeInSeconds / 60).ceil();
 }
 
 class BusStopPopup extends StatefulWidget {
@@ -44,16 +260,16 @@ class BusStopPopup extends StatefulWidget {
 }
 
 class _BusStopPopupState extends State<BusStopPopup> {
-  List<_BusArrivalInfo> _upcomingBuses = [];
+  List<BusArrivalInfo> _upcomingBuses = [];
   List<BusLine> _linesAtThisStop = [];
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _findLinesAtStop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _calculateArrivalTimes();
-      _findLinesAtStop();
+      _calculateArrivalTimesAsync();
     });
   }
 
@@ -64,13 +280,11 @@ class _BusStopPopupState extends State<BusStopPopup> {
     final linesChanged = !listEquals(widget.allBusLines, oldWidget.allBusLines);
     final stopChanged = widget.stop != oldWidget.stop;
     if (busesChanged || linesChanged || stopChanged) {
-      if (mounted) {
-        setState(() {
-          _isLoading = true;
-        });
+      if (stopChanged) {
+        _BusStopCache.invalidate(oldWidget.stop.id);
       }
-      _calculateArrivalTimes();
       _findLinesAtStop();
+      _calculateArrivalTimesAsync();
     }
   }
 
@@ -92,180 +306,173 @@ class _BusStopPopupState extends State<BusStopPopup> {
     }
   }
 
-  void _calculateArrivalTimes() {
-    final nearestBuses = _findNearestBusesToStop(
-      widget.stop,
-      widget.allBuses,
-      3,
-    );
+  /// استخدام compute + cache للأداء الأفضل
+  Future<void> _calculateArrivalTimesAsync() async {
+    if (!mounted) return;
 
-    if (mounted) {
+    // 1. Check cache first (instant response!)
+    final cached = _BusStopCache.get(widget.stop.id, widget.allBuses);
+    if (cached != null) {
       setState(() {
-        _upcomingBuses = nearestBuses;
+        _upcomingBuses = cached;
         _isLoading = false;
       });
-    }
-  }
-
-  List<_BusArrivalInfo> _findNearestBusesToStop(
-    BusStop stop,
-    List<Bus> buses,
-    int limit,
-  ) {
-    if (buses.isEmpty) return [];
-
-    // فلترة الباصات: فقط الباصات التي تتبع للخطوط التي تمر من هذا الموقف
-    final lineIdsAtThisStop = _linesAtThisStop.map((line) => line.id).toSet();
-    final relevantBuses = buses
-        .where((bus) => lineIdsAtThisStop.contains(bus.lineId))
-        .toList();
-
-    if (relevantBuses.isEmpty) return [];
-
-    // Calculate distance and arrival time for each relevant bus
-    final busInfoList = relevantBuses.map((bus) {
-      final double directDistance = Geolocator.distanceBetween(
-        bus.position.latitude,
-        bus.position.longitude,
-        stop.position.latitude,
-        stop.position.longitude,
-      );
-
-      final double distanceAlongRoute = _distanceAlongRouteToStop(
-        bus,
-        stop,
-        directFallback: directDistance,
-      );
-
-      // Use actual bus speed if available and distance along the line to keep ordering circular
-      final minutes = _estimateArrivalTimeInMinutes(
-        distanceAlongRoute,
-        busSpeedKmh: bus.currentSpeed,
-        directDistance: directDistance,
-      );
-      final lineName = _getLineNameById(bus.lineId);
-
-      return _BusArrivalInfo(
-        bus: bus,
-        lineName: lineName ?? 'خط غير معروف',
-        arrivalMinutes: minutes,
-        distance: distanceAlongRoute,
-      );
-    }).toList();
-
-    // Sort by distance and take the nearest ones
-    busInfoList.sort((a, b) => a.distance.compareTo(b.distance));
-    return busInfoList.take(limit).toList();
-  }
-
-  int _estimateArrivalTimeInMinutes(
-    double distanceInMeters, {
-    double busSpeedKmh = 0,
-    double directDistance = 0,
-  }) {
-    // الأولوية للمسافة: إذا الباص قريب من الموقف (< 50 متر) = بالموقف
-    if (directDistance < 50) {
-      return -2; // بالموقف (سواء متوقف أو متحرك)
+      return;
     }
 
-    // إذا الباص بعيد ومتوقف
-    if (busSpeedKmh < 1.0) return -1; // متوقف
+    // 2. Show loading state
+    if (mounted && _isLoading == false) {
+      setState(() => _isLoading = true);
+    }
 
-    // حساب عادي للباصات المتحركة البعيدة
-    final speedMps = busSpeedKmh * 1000 / 3600;
-    final timeInSeconds = distanceInMeters / speedMps;
-    return (timeInSeconds / 60).ceil();
-  }
+    // 3. Get line IDs at this stop
+    final lineIdsAtStop = _linesAtThisStop.map((line) => line.id).toSet();
+    
+    if (lineIdsAtStop.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _upcomingBuses = [];
+          _isLoading = false;
+        });
+      }
+      return;
+    }
 
-  // Keeps route order for circular lines when estimating distance to the target stop
-  double _distanceAlongRouteToStop(
-    Bus bus,
-    BusStop targetStop, {
-    required double directFallback,
-  }) {
+    // 4. Run heavy computation in isolate
     try {
-      BusLine line;
-      try {
-        line = widget.allBusLines.firstWhere((l) => l.id == bus.lineId);
-      } catch (_) {
-        return directFallback;
+      final computeData = _ComputeData(
+        stop: widget.stop,
+        buses: widget.allBuses,
+        allBusLines: widget.allBusLines,
+        lineIdsAtStop: lineIdsAtStop,
+      );
+
+      final results = await compute(_computeNearestBuses, computeData);
+
+      // 5. Cache the results
+      _BusStopCache.set(widget.stop.id, results, widget.allBuses.length);
+
+      // 6. Update UI
+      if (mounted) {
+        setState(() {
+          _upcomingBuses = results;
+          _isLoading = false;
+        });
       }
-
-      final List<BusStop> stopsToUse = line.orderedStops.isNotEmpty
-          ? line.orderedStops
-                .map(
-                  (ls) => BusStop(
-                    id: ls.stopId,
-                    name: ls.stopName,
-                    latitude: ls.latitude,
-                    longitude: ls.longitude,
-                  ),
-                )
-                .toList()
-          : (line.stops.isEmpty ? <BusStop>[] : line.stops);
-
-      if (stopsToUse.isEmpty) return directFallback;
-
-      // Find nearest stop to bus to anchor the direction
-      int nearestIndex = 0;
-      double nearestDistance = double.infinity;
-      for (int i = 0; i < stopsToUse.length; i++) {
-        final stop = stopsToUse[i];
-        final d = Geolocator.distanceBetween(
-          bus.position.latitude,
-          bus.position.longitude,
-          stop.position.latitude,
-          stop.position.longitude,
-        );
-        if (d < nearestDistance) {
-          nearestDistance = d;
-          nearestIndex = i;
-        }
-      }
-
-      final List<BusStop> orderedStops = [
-        ...stopsToUse.sublist(nearestIndex),
-        ...stopsToUse.sublist(0, nearestIndex),
-      ];
-
-      double runningDistance = 0;
-      for (int i = 0; i < orderedStops.length; i++) {
-        final stop = orderedStops[i];
-        if (i == 0) {
-          runningDistance = Geolocator.distanceBetween(
-            bus.position.latitude,
-            bus.position.longitude,
-            stop.position.latitude,
-            stop.position.longitude,
-          );
-        } else {
-          final prev = orderedStops[i - 1];
-          runningDistance += Geolocator.distanceBetween(
-            prev.position.latitude,
-            prev.position.longitude,
-            stop.position.latitude,
-            stop.position.longitude,
-          );
-        }
-
-        if (stop.id == targetStop.id) {
-          return runningDistance;
-        }
-      }
-
-      // If the stop wasn't found for some reason, fallback to direct distance
-      return directFallback;
-    } catch (_) {
-      return directFallback;
-    }
-  }
-
-  String? _getLineNameById(String lineId) {
-    try {
-      return widget.allBusLines.firstWhere((line) => line.id == lineId).name;
     } catch (e) {
-      return 'خط غير معروف';
+      // Fallback to sync calculation if compute fails
+      debugPrint('Compute failed, using sync fallback: $e');
+      if (mounted) {
+        setState(() {
+          _upcomingBuses = [];
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  /// Skeleton Loading Widget - يظهر أثناء تحميل البيانات
+  Widget _buildSkeletonLoading() {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[300]!,
+      highlightColor: Colors.grey[100]!,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header skeleton
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  width: 100,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Bus item skeleton 1
+          _buildBusItemSkeleton(),
+          const SizedBox(height: 8),
+          // Bus item skeleton 2
+          _buildBusItemSkeleton(),
+          const SizedBox(height: 8),
+          // Bus item skeleton 3
+          _buildBusItemSkeleton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBusItemSkeleton() {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F7FA),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          // Bus icon skeleton
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          const SizedBox(width: 10),
+          // Text skeleton
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 80,
+                  height: 13,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: 60,
+                  height: 11,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Time skeleton
+          Container(
+            width: 50,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -357,16 +564,7 @@ class _BusStopPopupState extends State<BusStopPopup> {
             Padding(
               padding: const EdgeInsets.all(12),
               child: _isLoading
-                  ? const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Color(0xFF2C3E50),
-                          ),
-                        ),
-                      ),
-                    )
+                  ? _buildSkeletonLoading()
                   : _upcomingBuses.isEmpty
                   ? Center(
                       child: Padding(

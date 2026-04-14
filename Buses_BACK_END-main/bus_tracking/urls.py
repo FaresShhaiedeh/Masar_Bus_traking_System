@@ -5,7 +5,8 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (BusViewSet, BusLineViewSet, BusStopViewSet,
                     LocationViewSet, BusLocationLogViewSet, AlertViewSet, DriverViewSet,
-                    ComplaintViewSet, submit_complaint)
+                    ComplaintViewSet, submit_complaint,
+                    n8n_predictions_webhook, send_driver_notification, emergency_dispatch)
 from .frontend_views import (admin_dashboard, manage_buses_view, manage_routes_view, 
                              manage_stops_view, manage_drivers_view, route_detail_view,
                              dashboard_test_view, manage_complaints_view)
@@ -33,6 +34,14 @@ urlpatterns = [
     path('accounts/logout/', custom_logout, name='logout'),  # Custom logout before auth.urls
     path('accounts/', include('django.contrib.auth.urls')), 
     path('api/driver-auth/login/', views.DriverAuthView.as_view(), name='driver-auth-login'),
+    path('api/analytics/fleet-performance/', views.fleet_performance, name='fleet-performance'),
+    path('api/dashboard-metrics/', views.dashboard_metrics, name='dashboard-metrics'),
+    
+    # n8n Integration Endpoints
+    path('api/webhooks/n8n-predictions/', n8n_predictions_webhook, name='n8n-predictions'),
+    path('api/driver-notifications/send/', send_driver_notification, name='driver-notification'),
+    path('api/emergency-dispatch/', emergency_dispatch, name='emergency-dispatch'),
+    
     path('api/', include(router.urls)),
     path('', admin_dashboard, name='admin-dashboard'),
     path('buses/', manage_buses_view, name='manage-buses'),

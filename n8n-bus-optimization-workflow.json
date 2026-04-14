@@ -1,0 +1,636 @@
+{
+  "name": "نظام التنبؤ الذكي لتوزيع الباصات - Bus Distribution AI Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */30 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "📅 جدولة كل 30 دقيقة",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300],
+      "webhookId": "",
+      "notesInFlow": true,
+      "notes": "تشغيل تلقائي كل نصف ساعة لتحديث التنبؤات"
+    },
+    {
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "queryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "Latakia,SY"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "lang",
+              "value": "ar"
+            },
+            {
+              "name": "appid",
+              "value": "={{$credentials.apiKey}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "weather-api",
+      "name": "🌤️ بيانات الطقس - اللاذقية",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 200],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "openweathermap",
+          "name": "OpenWeatherMap API"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "جلب بيانات الطقس (الأمطار تزيد الازدحام 40%)"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/buses/active/active-buses/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "active-buses",
+      "name": "🚌 الباصات النشطة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 400],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "جلب الباصات التي حدثت موقعها خلال 5 دقائق"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/bus-lines/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "bus-routes",
+      "name": "🛣️ خطوط الباصات",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 600],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "جلب جميع الخطوط المتاحة"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/location-logs/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "timestamp__gte",
+              "value": "={{$now.minus({hours: 2}).toISO()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "location-history",
+      "name": "📍 سجل المواقع - آخر ساعتين",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [450, 800],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "البيانات التاريخية للتعلم من الأنماط السابقة"
+    },
+    {
+      "parameters": {
+        "jsCode": "// دمج جميع البيانات في كائن واحد للتحليل\nconst weatherData = $input.item(0).json;\nconst activeBuses = $input.item(1).json;\nconst busRoutes = $input.item(2).json;\nconst locationHistory = $input.item(3).json;\n\n// استخراج العوامل المؤثرة\nconst isRaining = weatherData?.weather?.[0]?.main === 'Rain';\nconst temperature = weatherData?.main?.temp || 20;\nconst currentHour = new Date().getHours();\n\n// تحديد أوقات الذروة (يمكن تخصيصها حسب مدينتك)\nconst isPeakMorning = currentHour >= 6 && currentHour <= 9;  // صباحاً\nconst isPeakEvening = currentHour >= 14 && currentHour <= 17; // عصراً\nconst isPeakUniversity = currentHour >= 7 && currentHour <= 8; // وقت الجامعة\n\n// حساب عدد الباصات النشطة حالياً لكل خط\nconst busesPerRoute = {};\nactiveBuses.forEach(bus => {\n  const routeId = bus.bus_line || 'unassigned';\n  busesPerRoute[routeId] = (busesPerRoute[routeId] || 0) + 1;\n});\n\n// حساب متوسط السرعة من السجلات التاريخية\nconst avgSpeed = locationHistory.length > 0 \n  ? locationHistory.reduce((sum, log) => sum + (log.speed || 0), 0) / locationHistory.length\n  : 0;\n\n// إعداد البيانات الموحدة\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    weather: {\n      is_raining: isRaining,\n      temperature: temperature,\n      description: weatherData?.weather?.[0]?.description || 'غير معروف',\n      humidity: weatherData?.main?.humidity || 0,\n      rain_impact_multiplier: isRaining ? 1.4 : 1.0 // المطر يزيد الطلب 40%\n    },\n    time_context: {\n      current_hour: currentHour,\n      is_peak_morning: isPeakMorning,\n      is_peak_evening: isPeakEvening,\n      is_peak_university: isPeakUniversity,\n      is_weekend: [5, 6].includes(new Date().getDay()), // جمعة وسبت\n      peak_multiplier: (isPeakMorning || isPeakEvening) ? 1.6 : 1.0\n    },\n    fleet_status: {\n      total_active_buses: activeBuses.length,\n      buses_per_route: busesPerRoute,\n      total_routes: busRoutes.length,\n      average_speed_kmh: avgSpeed.toFixed(2),\n      location_updates_last_2h: locationHistory.length\n    },\n    routes: busRoutes.map(route => ({\n      route_id: route.route_id,\n      route_name: route.route_name,\n      current_buses: busesPerRoute[route.route_id] || 0,\n      description: route.route_description\n    }))\n  }\n};"
+      },
+      "id": "data-aggregator",
+      "name": "🔄 دمج وتجهيز البيانات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 400],
+      "notesInFlow": true,
+      "notes": "معالجة أولية للبيانات قبل إرسالها للذكاء الاصطناعي"
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "message",
+        "modelId": "gpt-4-turbo-preview",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "أنت نظام ذكاء اصطناعي متخصص في إدارة أساطيل الباصات العامة في مدينة اللاذقية، سوريا.\n\nمهمتك: تحليل البيانات الحالية (الطقس، الوقت، الازدحام) وتقديم توصيات دقيقة لتوزيع الباصات على الخطوط.\n\nقواعد التحليل:\n1. المطر يزيد الطلب بنسبة 40% (الناس يتجنبون المشي)\n2. أوقات الذروة (6-9 صباحاً، 2-5 عصراً) تحتاج +60% باصات\n3. وقت الجامعة (7-8 صباحاً) يزيد الطلب على خطوط معينة بنسبة 80%\n4. درجة حرارة أعلى من 35° تزيد الطلب 25%\n5. عطلة نهاية الأسبوع تقلل الطلب 50%\n\nيجب أن تُرجع JSON فقط بهذا الشكل:\n{\n  \"analysis\": \"تحليل مختصر للوضع الحالي\",\n  \"recommendations\": [\n    {\n      \"route_id\": 1,\n      \"route_name\": \"اسم الخط\",\n      \"current_buses\": 3,\n      \"recommended_buses\": 5,\n      \"priority\": \"high/medium/low\",\n      \"reason\": \"سبب التوصية\"\n    }\n  ],\n  \"emergency_actions\": [\n    \"إجراءات عاجلة إن وجدت\"\n  ]\n}"
+            },
+            {
+              "role": "user",
+              "content": "={{JSON.stringify($json, null, 2)}}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 2000
+        }
+      },
+      "id": "ai-predictor",
+      "name": "🤖 محرك الذكاء الاصطناعي",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.3,
+      "position": [950, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-api",
+          "name": "OpenAI API"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "الذكاء الاصطناعي يحلل البيانات ويعطي توصيات"
+    },
+    {
+      "parameters": {
+        "jsCode": "// تحويل رد الذكاء الاصطناعي إلى خطة عمل\nconst aiResponse = $input.first().json;\n\nlet aiPrediction;\ntry {\n  // محاولة استخراج JSON من رد الـ AI\n  const content = aiResponse.choices?.[0]?.message?.content || aiResponse.content || '{}';\n  \n  // إزالة markdown code blocks إن وجدت\n  const jsonMatch = content.match(/```json\\s*([\\s\\S]*?)\\s*```/) || content.match(/({[\\s\\S]*})/);\n  const jsonString = jsonMatch ? jsonMatch[1] : content;\n  \n  aiPrediction = JSON.parse(jsonString);\n} catch (error) {\n  // في حالة فشل التحليل، استخدام بيانات افتراضية\n  aiPrediction = {\n    analysis: \"فشل في تحليل رد الذكاء الاصطناعي\",\n    recommendations: [],\n    emergency_actions: []\n  };\n}\n\n// تحضير قائمة الأوامر للسائقين\nconst driverCommands = aiPrediction.recommendations\n  .filter(rec => rec.recommended_buses > rec.current_buses)\n  .map(rec => ({\n    route_id: rec.route_id,\n    route_name: rec.route_name,\n    buses_needed: rec.recommended_buses - rec.current_buses,\n    priority: rec.priority,\n    message_to_drivers: `مطلوب ${rec.recommended_buses - rec.current_buses} باص إضافي للخط ${rec.route_name}. السبب: ${rec.reason}`\n  }));\n\n// حساب الإحصائيات\nconst totalBusesNeeded = driverCommands.reduce((sum, cmd) => sum + cmd.buses_needed, 0);\nconst highPriorityRoutes = driverCommands.filter(cmd => cmd.priority === 'high').length;\n\nreturn {\n  json: {\n    timestamp: new Date().toISOString(),\n    ai_analysis: aiPrediction.analysis,\n    total_buses_to_deploy: totalBusesNeeded,\n    high_priority_routes: highPriorityRoutes,\n    driver_commands: driverCommands,\n    emergency_actions: aiPrediction.emergency_actions || [],\n    full_recommendations: aiPrediction.recommendations || []\n  }\n};"
+      },
+      "id": "command-generator",
+      "name": "📋 تحويل إلى أوامر تنفيذية",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 400],
+      "notesInFlow": true,
+      "notes": "تحويل توصيات الـ AI إلى أوامر واضحة للسائقين"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/webhooks/n8n-predictions/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=",
+              "value": "={{JSON.stringify($json)}}"
+            }
+          ]
+        },
+        "options": {
+          "bodyContentType": "application/json"
+        }
+      },
+      "id": "send-to-backend",
+      "name": "📤 إرسال للباك إند",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1450, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "إرسال الخطة إلى Django لتحديث قاعدة البيانات"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.total_buses_to_deploy}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "check-if-action-needed",
+      "name": "❓ هل هناك حاجة لباصات إضافية؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1450, 500],
+      "notesInFlow": true,
+      "notes": "فقط إذا كان هناك باصات مطلوبة"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=SELECT d.driver_id, d.driver_name, d.phone_number, b.license_plate\nFROM bus_tracking_driver d\nLEFT JOIN bus_tracking_bus b ON d.assigned_bus_id = b.bus_id\nWHERE d.is_active = 1\nAND b.bus_id NOT IN (\n  SELECT bus_id FROM bus_tracking_buslocationlog\n  WHERE timestamp >= DATEADD(minute, -5, GETDATE())\n)\nORDER BY d.driver_id\nOFFSET 0 ROWS FETCH NEXT {{$json.total_buses_to_deploy}} ROWS ONLY;",
+        "options": {}
+      },
+      "id": "query-available-drivers",
+      "name": "🔍 البحث عن سائقين متاحين",
+      "type": "n8n-nodes-base.mssql",
+      "typeVersion": 2.2,
+      "position": [1700, 500],
+      "credentials": {
+        "mssql": {
+          "id": "mssql-connection",
+          "name": "SQL Server BusTrackingDB"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "السائقين الذين لم يحدثوا موقعهم منذ 5 دقائق"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {}
+      },
+      "id": "merge-commands-drivers",
+      "name": "🔗 ربط الأوامر بالسائقين",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [1950, 500],
+      "notesInFlow": true,
+      "notes": "دمج أوامر التوزيع مع معلومات السائقين"
+    },
+    {
+      "parameters": {
+        "jsCode": "// إنشاء رسائل مخصصة لكل سائق\nconst commands = $input.item(0).json.driver_commands || [];\nconst drivers = $input.all().slice(1); // جميع السائقين المتاحين\n\nconst notifications = [];\n\n// توزيع السائقين على الخطوط حسب الأولوية\nlet driverIndex = 0;\nfor (const command of commands) {\n  for (let i = 0; i < command.buses_needed && driverIndex < drivers.length; i++) {\n    const driver = drivers[driverIndex].json;\n    \n    notifications.push({\n      driver_id: driver.driver_id,\n      driver_name: driver.driver_name,\n      phone_number: driver.phone_number,\n      bus_license_plate: driver.license_plate,\n      assigned_route_id: command.route_id,\n      assigned_route_name: command.route_name,\n      priority: command.priority,\n      notification_message: `السائق ${driver.driver_name}،\\n\\n` +\n                           `مطلوب توجهك فوراً إلى الخط: ${command.route_name}\\n` +\n                           `الأولوية: ${command.priority === 'high' ? 'عالية 🔴' : command.priority === 'medium' ? 'متوسطة 🟡' : 'عادية 🟢'}\\n` +\n                           `السبب: ${command.message_to_drivers}\\n\\n` +\n                           `شكراً لتعاونك.`,\n      timestamp: new Date().toISOString()\n    });\n    \n    driverIndex++;\n  }\n}\n\nreturn notifications.map(n => ({ json: n }));"
+      },
+      "id": "generate-notifications",
+      "name": "💬 إنشاء الإشعارات",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2200, 500],
+      "notesInFlow": true,
+      "notes": "رسائل مخصصة لكل سائق بالخط المطلوب"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/driver-notifications/send/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=",
+              "value": "={{JSON.stringify($json)}}"
+            }
+          ]
+        },
+        "options": {
+          "bodyContentType": "application/json",
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "id": "send-driver-notifications",
+      "name": "📲 إرسال إشعارات للسائقين",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [2450, 500],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "إرسال عبر WebSocket أو FCM Push Notifications"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crowdsource-report",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-crowdsource",
+      "name": "🗣️ Webhook: بلاغات الركاب",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [250, 900],
+      "webhookId": "crowdsource-report-webhook",
+      "notesInFlow": true,
+      "notes": "استقبال بلاغات الازدحام من تطبيق الراكب"
+    },
+    {
+      "parameters": {
+        "jsCode": "// معالجة بلاغات الركاب الفورية\nconst report = $json;\n\n// التحقق من صحة البيانات\nif (!report.bus_stop_id || !report.congestion_level) {\n  throw new Error('بيانات ناقصة: يجب توفير bus_stop_id و congestion_level');\n}\n\n// تصنيف مستوى الازدحام\nconst urgencyMap = {\n  'low': { priority: 'low', buses_needed: 0 },\n  'medium': { priority: 'medium', buses_needed: 1 },\n  'high': { priority: 'high', buses_needed: 2 },\n  'critical': { priority: 'urgent', buses_needed: 3 }\n};\n\nconst urgency = urgencyMap[report.congestion_level] || urgencyMap['medium'];\n\nreturn {\n  json: {\n    report_id: `CR-${Date.now()}`,\n    timestamp: new Date().toISOString(),\n    bus_stop_id: report.bus_stop_id,\n    bus_stop_name: report.bus_stop_name || 'غير محدد',\n    congestion_level: report.congestion_level,\n    priority: urgency.priority,\n    backup_buses_needed: urgency.buses_needed,\n    reporter_info: report.user_id || 'anonymous',\n    action: urgency.buses_needed > 0 ? 'deploy_backup' : 'monitor_only',\n    message: `بلاغ ازدحام: ${report.bus_stop_name || 'موقف'} - المستوى: ${report.congestion_level}`\n  }\n};"
+      },
+      "id": "process-crowdsource",
+      "name": "⚡ معالجة البلاغ الفوري",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 900],
+      "notesInFlow": true,
+      "notes": "تحليل فوري للبلاغات واتخاذ إجراء"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.action}}",
+              "operation": "equals",
+              "value2": "deploy_backup"
+            }
+          ]
+        }
+      },
+      "id": "check-if-backup-needed",
+      "name": "🚨 هل يحتاج باصات دعم؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [750, 900],
+      "notesInFlow": true,
+      "notes": "فقط في حالات الازدحام المتوسطة والعالية"
+    },
+    {
+      "parameters": {
+        "url": "https://phenological-uncomplemented-jonie.ngrok-free.dev/api/emergency-dispatch/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=",
+              "value": "={{JSON.stringify($json)}}"
+            }
+          ]
+        },
+        "options": {
+          "bodyContentType": "application/json",
+          "timeout": 5000
+        }
+      },
+      "id": "deploy-backup-buses",
+      "name": "🚑 إرسال باصات دعم فوراً",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1000, 900],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "django-api-token",
+          "name": "Django API Token"
+        }
+      },
+      "notesInFlow": true,
+      "notes": "إرسال أقرب باصات متاحة للموقف المزدحم"
+    },
+    {
+      "parameters": {
+        "content": "# 📊 نظام التنبؤ الذكي لتوزيع الباصات\n\n## المدخلات (Data Collection):\n1. ⏰ جدولة تلقائية كل 30 دقيقة\n2. 🌤️ بيانات الطقس من OpenWeatherMap\n3. 🚌 الباصات النشطة من Django API\n4. 🛣️ خطوط الباصات والمسارات\n5. 📍 سجل المواقع التاريخي\n\n## المعالجة (AI Engine):\n- دمج البيانات وحساب العوامل المؤثرة\n- تحليل بالذكاء الاصطناعي (GPT-4)\n- تحويل التوصيات إلى أوامر تنفيذية\n\n## المخرجات (Actions):\n1. إرسال الخطة للباك إند\n2. إشعارات للسائقين المتاحين\n3. استجابة فورية لبلاغات الركاب\n\n## الميزات الإضافية:\n- 🗣️ Crowdsourcing من الركاب\n- 🚨 نظام باصات دعم طوارئ\n- 📊 تخزين البيانات التاريخية للتعلم",
+        "height": 400,
+        "width": 300
+      },
+      "id": "sticky-note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, 80]
+    }
+  ],
+  "connections": {
+    "schedule-trigger": {
+      "main": [
+        [
+          {
+            "node": "weather-api",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "active-buses",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "bus-routes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "location-history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "weather-api": {
+      "main": [
+        [
+          {
+            "node": "data-aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "active-buses": {
+      "main": [
+        [
+          {
+            "node": "data-aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bus-routes": {
+      "main": [
+        [
+          {
+            "node": "data-aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "location-history": {
+      "main": [
+        [
+          {
+            "node": "data-aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data-aggregator": {
+      "main": [
+        [
+          {
+            "node": "ai-predictor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ai-predictor": {
+      "main": [
+        [
+          {
+            "node": "command-generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "command-generator": {
+      "main": [
+        [
+          {
+            "node": "send-to-backend",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "check-if-action-needed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "merge-commands-drivers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-if-action-needed": {
+      "main": [
+        [
+          {
+            "node": "query-available-drivers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query-available-drivers": {
+      "main": [
+        [
+          {
+            "node": "merge-commands-drivers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "merge-commands-drivers": {
+      "main": [
+        [
+          {
+            "node": "generate-notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate-notifications": {
+      "main": [
+        [
+          {
+            "node": "send-driver-notifications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "webhook-crowdsource": {
+      "main": [
+        [
+          {
+            "node": "process-crowdsource",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process-crowdsource": {
+      "main": [
+        [
+          {
+            "node": "check-if-backup-needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-if-backup-needed": {
+      "main": [
+        [
+          {
+            "node": "deploy-backup-buses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 2,
+  "updatedAt": "2026-04-05T08:55:00.000Z",
+  "versionId": "1.0.0"
+}
