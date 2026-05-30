@@ -1,7 +1,21 @@
 # bus_tracking/consumers.py
+"""
+Async WebSocket consumer for real-time bus location updates.
+
+Security model:
+  - All connections MUST present a valid DRF Token (query param or Authorization header).
+  - Anonymous connections are rejected with close code 4001 (Unauthorized).
+  - The only exception is when WS_ALLOW_ANON=True is set in the environment,
+    which is intended exclusively for local development without auth infrastructure.
+
+Connection URL: wss://api.example.com/ws/bus-locations/?token=<token>
+             or wss://... with header Authorization: Token <token>
+"""
 
 import json
 import logging
+import os
+
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from rest_framework.authtoken.models import Token
@@ -9,145 +23,148 @@ from django.contrib.auth.models import User
 
 logger = logging.getLogger(__name__)
 
+# Allow anonymous connections ONLY when explicitly opted-in via environment variable.
+# Never set this to True in production.
+_WS_ALLOW_ANON = os.getenv('WS_ALLOW_ANON', 'False').strip().lower() in ('1', 'true', 'yes')
+
 
 class BusLocationConsumer(AsyncWebsocketConsumer):
     """
-    Async WebSocket consumer for real-time bus location updates.
-    
+    Async WebSocket consumer for real-time bus location broadcasting.
+
     Features:
-    - Token-based authentication (User app مستخدم النظام)
+    - Token-based authentication (required; anonymous connections rejected)
     - Secure WebSocket (wss://) support
-    - Real-time bus location broadcasting
     - Group-based message routing (bus_locations group)
-    
-    Connection URL: wss://api.example.com/ws/bus-locations/
-    Header: Authorization: Token <user-token>
+    - Per-bus subscription (subscribe_bus message)
+    - Heartbeat keepalive
     """
 
     async def connect(self):
-        """
-        Handle WebSocket connection with authentication.
-        Client يجب يرسل token في الـ headers أو URL.
-        """
-        try:
-            # الحصول على token من الـ query params أو headers
-            token = self.scope.get('query_string', b'').decode().split('token=')[-1] if 'token=' in self.scope.get('query_string', b'').decode() else None
-            
-            if not token:
-                # محاولة الحصول من headers
-                headers = dict(self.scope.get('headers', []))
-                auth_header = headers.get(b'authorization', b'').decode()
-                if auth_header.startswith('Bearer '):
-                    token = auth_header.split(' ')[1]
-                elif auth_header.startswith('Token '):
-                    token = auth_header.split(' ')[1]
-            
-            # التحقق من token (optional in development)
-            if token and await self.authenticate_token(token):
-                # إضافة المستخدم للنطاق
-                self.user = await self.get_user_from_token(token)
-                logger.info(f"WebSocket connected for user: {self.user.username}")
+        """Handle WebSocket connection with mandatory token authentication."""
+        token_value = self._extract_token()
+
+        if token_value:
+            is_valid = await self.authenticate_token(token_value)
+            if is_valid:
+                self.user = await self.get_user_from_token(token_value)
+                logger.info(
+                    f"[WS] Authenticated connection for user: "
+                    f"{self.user.username if self.user else 'unknown'}"
+                )
             else:
-                # Allow anonymous connections in development
+                logger.warning("[WS] Connection rejected: invalid token")
+                await self.close(code=4001)
+                return
+        else:
+            if _WS_ALLOW_ANON:
                 self.user = None
-                logger.warning(f"WebSocket connection without authentication (development mode)")
-            
-            # قبول الاتصال
-            await self.accept()
-            
-            # الانضمام إلى مجموعة bus_locations
-            await self.channel_layer.group_add('bus_locations', self.channel_name)
-            logger.info(f"Client joined bus_locations group")
-            
-        except Exception as e:
-            logger.error(f"Connection error: {str(e)}")
-            await self.close(code=4000)  # Custom close code: Internal error
+                logger.warning(
+                    "[WS] Anonymous connection accepted (WS_ALLOW_ANON=True – dev only)"
+                )
+            else:
+                logger.warning("[WS] Connection rejected: no token provided")
+                await self.close(code=4001)
+                return
+
+        await self.accept()
+        await self.channel_layer.group_add('bus_locations', self.channel_name)
+        logger.info(f"[WS] Client joined bus_locations group (channel={self.channel_name})")
+
+    def _extract_token(self):
+        """
+        Extract the token from the WebSocket scope.
+        Priority: query string ?token= > Authorization header.
+        """
+        # 1. Query string: wss://...?token=<value>
+        query_string = self.scope.get('query_string', b'').decode()
+        if 'token=' in query_string:
+            for part in query_string.split('&'):
+                if part.startswith('token='):
+                    value = part[len('token='):]
+                    if value:
+                        return value
+
+        # 2. Authorization header
+        headers = dict(self.scope.get('headers', []))
+        auth_header = headers.get(b'authorization', b'').decode().strip()
+        for prefix in ('Bearer ', 'Token '):
+            if auth_header.startswith(prefix):
+                value = auth_header[len(prefix):].strip()
+                if value:
+                    return value
+
+        return None
 
     async def disconnect(self, close_code):
-        """
-        Handle WebSocket disconnection and cleanup.
-        """
+        """Handle WebSocket disconnection and group cleanup."""
         try:
-            # مغادرة المجموعة
             await self.channel_layer.group_discard('bus_locations', self.channel_name)
-            logger.info(f"User {getattr(self, 'user', 'Unknown')} disconnected (code: {close_code})")
+            logger.info(
+                f"[WS] Client disconnected (code={close_code}, "
+                f"user={getattr(self, 'user', 'Unknown')})"
+            )
         except Exception as e:
-            logger.error(f"Disconnect error: {str(e)}")
+            logger.error(f"[WS] Disconnect error: {e}", exc_info=True)
 
     async def receive(self, text_data):
-        """
-        Handle incoming WebSocket messages from client.
-        يمكن استخدامه للمستقبل (مثلاً: subscribe to specific bus)
-        """
+        """Handle incoming messages from the WebSocket client."""
         try:
             data = json.loads(text_data)
             message_type = data.get('type')
-            
+
             if message_type == 'subscribe_bus':
-                # Subscribe to specific bus updates
                 bus_id = data.get('bus_id')
+                if not bus_id:
+                    await self.send(text_data=json.dumps({'type': 'error', 'message': 'bus_id required'}))
+                    return
                 await self.channel_layer.group_add(f'bus_{bus_id}', self.channel_name)
-                await self.send(text_data=json.dumps({
-                    'type': 'subscription_confirmed',
-                    'bus_id': bus_id
-                }))
-                logger.info(f"User {self.user.username} subscribed to bus {bus_id}")
-            
+                await self.send(text_data=json.dumps({'type': 'subscription_confirmed', 'bus_id': bus_id}))
+                logger.info(
+                    f"[WS] User '{getattr(self.user, 'username', 'anon')}' subscribed to bus {bus_id}"
+                )
+
             elif message_type == 'heartbeat':
-                # Simple heartbeat to keep connection alive
                 await self.send(text_data=json.dumps({'type': 'heartbeat_ack'}))
-            
+
             else:
                 await self.send(text_data=json.dumps({
                     'type': 'error',
-                    'message': f'Unknown message type: {message_type}'
+                    'message': f'Unknown message type: {message_type}',
                 }))
+
         except json.JSONDecodeError:
-            logger.warning("Invalid JSON received from WebSocket")
+            logger.warning("[WS] Invalid JSON received from client")
             await self.send(text_data=json.dumps({'type': 'error', 'message': 'Invalid JSON'}))
         except Exception as e:
-            logger.error(f"Receive error: {str(e)}")
+            logger.error(f"[WS] Receive error: {e}", exc_info=True)
 
     async def bus_location_update(self, event):
-        """
-        Receive message from group and send to WebSocket client.
-        يتم استدعاؤها عند بث تحديث موقع الحافلة.
-        """
+        """Relay a bus location update from the channel group to this WebSocket client."""
         try:
-            logger.info(f"[Consumer] Sending bus location update to client: {event.get('data', {})}")
-            # إرسال البيانات إلى WebSocket
             await self.send(text_data=json.dumps({
                 'type': 'bus_location_update',
-                'data': event.get('data', {})
+                'data': event.get('data', {}),
             }))
-            logger.info(f"[Consumer] Successfully sent update to client")
+            logger.debug(f"[WS] Sent bus_location_update to client (channel={self.channel_name})")
         except Exception as e:
-            logger.error(f"Error sending location update: {str(e)}")
+            logger.error(f"[WS] Error sending location update: {e}", exc_info=True)
 
     async def bus_inactive(self, event):
-        """
-        Handle bus_inactive event - sent when driver app stops.
-        يتم استدعاؤها عندما يتوقف تطبيق السائق عن إرسال التحديثات.
-        """
+        """Relay a bus_inactive event to this WebSocket client."""
         try:
-            logger.info(f"[Consumer] Sending bus_inactive to client: {event.get('data', {})}")
             await self.send(text_data=json.dumps({
                 'type': 'bus_inactive',
-                'data': event.get('data', {})
+                'data': event.get('data', {}),
             }))
-            logger.info(f"[Consumer] Successfully sent bus_inactive to client")
         except Exception as e:
-            logger.error(f"Error sending bus_inactive: {str(e)}")
+            logger.error(f"[WS] Error sending bus_inactive: {e}", exc_info=True)
 
-    # =====================================================================
-    # Helper Methods
-    # =====================================================================
+    # ── Auth helpers ────────────────────────────────────────────────────────
 
     @database_sync_to_async
     def authenticate_token(self, token: str) -> bool:
-        """
-        التحقق من صحة الـ token (Token-based authentication).
-        """
+        """Validate a DRF Token key against the database."""
         try:
             Token.objects.get(key=token)
             return True
@@ -155,12 +172,9 @@ class BusLocationConsumer(AsyncWebsocketConsumer):
             return False
 
     @database_sync_to_async
-    def get_user_from_token(self, token: str) -> User:
-        """
-        الحصول على المستخدم من الـ token.
-        """
+    def get_user_from_token(self, token: str):
+        """Retrieve the User associated with a DRF Token key."""
         try:
-            token_obj = Token.objects.get(key=token)
-            return token_obj.user
+            return Token.objects.select_related('user').get(key=token).user
         except Token.DoesNotExist:
             return None

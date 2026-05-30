@@ -1,0 +1,5978 @@
+{
+  "nodes": [
+    {
+      "id": "g0",
+      "type": "group",
+      "label": "Core Models & Admin Interface",
+      "x": 0,
+      "y": 0,
+      "width": 2420,
+      "height": 3520,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_models_bus_str",
+      "type": "file",
+      "file": ".__str__()_4.md",
+      "x": 20,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_busline_str",
+      "type": "file",
+      "file": ".__str__()_1.md",
+      "x": 220,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_buslinestop_str",
+      "type": "file",
+      "file": ".__str__()_3.md",
+      "x": 420,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_buslocationlog_str",
+      "type": "file",
+      "file": ".__str__()_7.md",
+      "x": 20,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_busstop_str",
+      "type": "file",
+      "file": ".__str__()_2.md",
+      "x": 220,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_driver_str",
+      "type": "file",
+      "file": ".__str__()_5.md",
+      "x": 420,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_driveraccesskey_str",
+      "type": "file",
+      "file": ".__str__()_6.md",
+      "x": 20,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_location_str",
+      "type": "file",
+      "file": ".__str__().md",
+      "x": 220,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_busstopadmin_delete_model",
+      "type": "file",
+      "file": ".delete_model().md",
+      "x": 420,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveradmin_get_access_code",
+      "type": "file",
+      "file": ".get_access_code().md",
+      "x": 20,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveradmin_get_last_code_change",
+      "type": "file",
+      "file": ".get_last_code_change().md",
+      "x": 220,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_busstopadmin_get_lines_count",
+      "type": "file",
+      "file": ".get_lines_count().md",
+      "x": 420,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslineadmin_get_queryset",
+      "type": "file",
+      "file": ".get_queryset().md",
+      "x": 20,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_busstopadmin_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_1.md",
+      "x": 220,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslineadmin_get_stops_count",
+      "type": "file",
+      "file": ".get_stops_count().md",
+      "x": 420,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveraccesskeyinline_has_add_permission",
+      "type": "file",
+      "file": ".has_add_permission().md",
+      "x": 20,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_backendperformancetests_setup",
+      "type": "file",
+      "file": ".setUp()_2.md",
+      "x": 220,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_busroutesnappingtests_setup",
+      "type": "file",
+      "file": ".setUp()_1.md",
+      "x": 420,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_setup",
+      "type": "file",
+      "file": ".setUp().md",
+      "x": 20,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_test_driver_login_allows_new_device_after_reset",
+      "type": "file",
+      "file": ".test_driver_login_allows_new_device_after_reset().md",
+      "x": 220,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_test_driver_login_binds_device",
+      "type": "file",
+      "file": ".test_driver_login_binds_device().md",
+      "x": 420,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_test_driver_login_blocks_second_device_without_reset",
+      "type": "file",
+      "file": ".test_driver_login_blocks_second_device_without_reset().md",
+      "x": 20,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_busroutesnappingtests_test_location_snapping_outside_threshold",
+      "type": "file",
+      "file": ".test_location_snapping_outside_threshold().md",
+      "x": 220,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_busroutesnappingtests_test_location_snapping_within_threshold",
+      "type": "file",
+      "file": ".test_location_snapping_within_threshold().md",
+      "x": 420,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_test_update_location_rejects_wrong_device",
+      "type": "file",
+      "file": ".test_update_location_rejects_wrong_device().md",
+      "x": 20,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests_test_update_location_requires_driver_token",
+      "type": "file",
+      "file": ".test_update_location_requires_driver_token().md",
+      "x": 220,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_apitestcase",
+      "type": "file",
+      "file": "APITestCase.md",
+      "x": 420,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_alertadmin",
+      "type": "file",
+      "file": "AlertAdmin.md",
+      "x": 20,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_backendperformancetests",
+      "type": "file",
+      "file": "BackendPerformanceTests.md",
+      "x": 220,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_bus",
+      "type": "file",
+      "file": "Bus.md",
+      "x": 420,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_busadmin",
+      "type": "file",
+      "file": "BusAdmin.md",
+      "x": 20,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_busline",
+      "type": "file",
+      "file": "BusLine.md",
+      "x": 220,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslineadmin",
+      "type": "file",
+      "file": "BusLineAdmin.md",
+      "x": 420,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_buslinebriefserializer",
+      "type": "file",
+      "file": "BusLineBriefSerializer.md",
+      "x": 20,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_buslinestop",
+      "type": "file",
+      "file": "BusLineStop.md",
+      "x": 220,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslinestopadmin",
+      "type": "file",
+      "file": "BusLineStopAdmin.md",
+      "x": 420,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslinestopinline",
+      "type": "file",
+      "file": "BusLineStopInline.md",
+      "x": 20,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_buslinestopserializer",
+      "type": "file",
+      "file": "BusLineStopSerializer.md",
+      "x": 220,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_buslocationlog",
+      "type": "file",
+      "file": "BusLocationLog.md",
+      "x": 420,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_buslocationlogadmin",
+      "type": "file",
+      "file": "BusLocationLogAdmin.md",
+      "x": 20,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_busroutesnappingtests",
+      "type": "file",
+      "file": "BusRouteSnappingTests.md",
+      "x": 220,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_busstop",
+      "type": "file",
+      "file": "BusStop.md",
+      "x": 420,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_busstopadmin",
+      "type": "file",
+      "file": "BusStopAdmin.md",
+      "x": 20,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_306",
+      "type": "file",
+      "file": "Compact bus snapshot for driver list endpoints..md",
+      "x": 220,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_66",
+      "type": "file",
+      "file": "Compact route representation for fast bus list endpoints..md",
+      "x": 420,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_complaintadmin",
+      "type": "file",
+      "file": "ComplaintAdmin.md",
+      "x": 20,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_driver",
+      "type": "file",
+      "file": "Driver.md",
+      "x": 220,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_driveraccesskey",
+      "type": "file",
+      "file": "DriverAccessKey.md",
+      "x": 420,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveraccesskeyadmin",
+      "type": "file",
+      "file": "DriverAccessKeyAdmin.md",
+      "x": 20,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveraccesskeyinline",
+      "type": "file",
+      "file": "DriverAccessKeyInline.md",
+      "x": 220,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_driveradmin",
+      "type": "file",
+      "file": "DriverAdmin.md",
+      "x": 420,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverassignedbusserializer",
+      "type": "file",
+      "file": "DriverAssignedBusSerializer.md",
+      "x": 20,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_driversecuritytests",
+      "type": "file",
+      "file": "DriverSecurityTests.md",
+      "x": 220,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_43",
+      "type": "file",
+      "file": "Intermediate model to link bus lines to stops with a specific order..md",
+      "x": 420,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_location",
+      "type": "file",
+      "file": "Location.md",
+      "x": 20,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_locationadmin",
+      "type": "file",
+      "file": "LocationAdmin.md",
+      "x": 220,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_meta",
+      "type": "file",
+      "file": "Meta.md",
+      "x": 420,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_meta",
+      "type": "file",
+      "file": "Meta_1.md",
+      "x": 20,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_220",
+      "type": "file",
+      "file": "Represents a historical log of bus locations..md",
+      "x": 220,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_87",
+      "type": "file",
+      "file": "Represents bus drivers in the system..md",
+      "x": 420,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_19",
+      "type": "file",
+      "file": "Represents bus routes..md",
+      "x": 20,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_32",
+      "type": "file",
+      "file": "Represents bus stops..md",
+      "x": 220,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_9",
+      "type": "file",
+      "file": "Represents geographic coordinates (latitude and longitude)..md",
+      "x": 420,
+      "y": 1680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_72",
+      "type": "file",
+      "file": "Represents individual buses in the system..md",
+      "x": 20,
+      "y": 1760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_line_stops_rationale_1",
+      "type": "file",
+      "file": "Script to setup bus line stops with proper order and timing. Run python setup_l.md",
+      "x": 220,
+      "y": 1760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_20",
+      "type": "file",
+      "file": "Serializer for individual stop in a line.md",
+      "x": 420,
+      "y": 1760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_102",
+      "type": "file",
+      "file": "Stores secure loginaccess data for each driver including device binding..md",
+      "x": 20,
+      "y": 1840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_activate_py",
+      "type": "file",
+      "file": "activate.py.md",
+      "x": 220,
+      "y": 1840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_activate_buses_py",
+      "type": "file",
+      "file": "activate_buses.py.md",
+      "x": 420,
+      "y": 1840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_add_drivers_py",
+      "type": "file",
+      "file": "add_drivers.py.md",
+      "x": 20,
+      "y": 1920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_add_lattakia_buses_py",
+      "type": "file",
+      "file": "add_lattakia_buses.py.md",
+      "x": 220,
+      "y": 1920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_add_sample_data_py",
+      "type": "file",
+      "file": "add_sample_data.py.md",
+      "x": 420,
+      "y": 1920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_add_simple_data_py",
+      "type": "file",
+      "file": "add_simple_data.py.md",
+      "x": 20,
+      "y": 2000,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_py",
+      "type": "file",
+      "file": "admin.py.md",
+      "x": 220,
+      "y": 2000,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_check_py",
+      "type": "file",
+      "file": "check.py.md",
+      "x": 420,
+      "y": 2000,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_check_database_py",
+      "type": "file",
+      "file": "check_database.py.md",
+      "x": 20,
+      "y": 2080,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_check_drivers_py",
+      "type": "file",
+      "file": "check_drivers.py.md",
+      "x": 220,
+      "y": 2080,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_create_demo_driver_py",
+      "type": "file",
+      "file": "create_demo_driver.py.md",
+      "x": 420,
+      "y": 2080,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_populate_database_create_sample_data",
+      "type": "file",
+      "file": "create_sample_data().md",
+      "x": 20,
+      "y": 2160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_delete_selected_stops",
+      "type": "file",
+      "file": "delete_selected_stops().md",
+      "x": 220,
+      "y": 2160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_logs_py",
+      "type": "file",
+      "file": "generate_logs.py.md",
+      "x": 420,
+      "y": 2160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_test_data_py",
+      "type": "file",
+      "file": "generate_test_data.py.md",
+      "x": 20,
+      "y": 2240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_is_expired",
+      "type": "file",
+      "file": "is_expired().md",
+      "x": 220,
+      "y": 2240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_logs_main",
+      "type": "file",
+      "file": "main()_3.md",
+      "x": 420,
+      "y": 2240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_py",
+      "type": "file",
+      "file": "models.py.md",
+      "x": 20,
+      "y": 2320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_populate_database_py",
+      "type": "file",
+      "file": "populate_database.py.md",
+      "x": 220,
+      "y": 2320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_regenerate_access_codes",
+      "type": "file",
+      "file": "regenerate_access_codes().md",
+      "x": 420,
+      "y": 2320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_regenerate_driver_codes",
+      "type": "file",
+      "file": "regenerate_driver_codes().md",
+      "x": 20,
+      "y": 2400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_admin_reset_device_binding",
+      "type": "file",
+      "file": "reset_device_binding().md",
+      "x": 220,
+      "y": 2400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_all_py",
+      "type": "file",
+      "file": "setup_all.py.md",
+      "x": 420,
+      "y": 2400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_line_stops_py",
+      "type": "file",
+      "file": "setup_line_stops.py.md",
+      "x": 20,
+      "y": 2480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_realistic_py",
+      "type": "file",
+      "file": "setup_realistic.py.md",
+      "x": 220,
+      "y": 2480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_test2_bus1234_py",
+      "type": "file",
+      "file": "setup_test2_bus1234.py.md",
+      "x": 420,
+      "y": 2480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_show_bus_ids_py",
+      "type": "file",
+      "file": "show_bus_ids.py.md",
+      "x": 20,
+      "y": 2560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_py",
+      "type": "file",
+      "file": "tests.py.md",
+      "x": 220,
+      "y": 2560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_create_demo_driver_rationale_1",
+      "type": "file",
+      "file": "\u0625\u0646\u0634\u0627\u0621 \u0633\u0627\u0626\u0642 \u0648 token \u0644\u0644\u0628\u0627\u0635 123 (\u0644\u0644\u062f\u064a\u0645\u0648).md",
+      "x": 420,
+      "y": 2560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_test2_bus1234_rationale_1",
+      "type": "file",
+      "file": "\u0631\u0628\u0637 \u0627\u0644\u0633\u0627\u0626\u0642 test_2 \u0628\u0627\u0644\u062d\u0627\u0641\u0644\u0629 1234.md",
+      "x": 20,
+      "y": 2640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_add_simple_data_rationale_1",
+      "type": "file",
+      "file": "\u0633\u0643\u0631\u064a\u0628\u062a \u0628\u0633\u064a\u0637 \u0644\u0625\u0636\u0627\u0641\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u062e\u062a\u0628\u0627\u0631 - \u0645\u062a\u0648\u0627\u0641\u0642 \u0645\u0639 \u0627\u0644\u0646\u0645\u0627\u0630\u062c \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629.md",
+      "x": 220,
+      "y": 2640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_populate_database_rationale_1",
+      "type": "file",
+      "file": "\u0633\u0643\u0631\u064a\u0628\u062a \u0644\u0625\u0636\u0627\u0641\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u062a\u062c\u0631\u064a\u0628\u064a\u0629 \u0641\u064a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0634\u063a\u0651\u0644\u0647 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629 \u0641\u0642\u0637 \u0644\u0645\u0644\u0621 \u0642\u0627\u0639\u062f\u0629 \u0627\u0644.md",
+      "x": 420,
+      "y": 2640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_test_data_rationale_1",
+      "type": "file",
+      "file": "\u0633\u0643\u0631\u064a\u0628\u062a \u0644\u0625\u0646\u0634\u0627\u0621 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u062e\u062a\u0628\u0627\u0631 \u0648\u0627\u0642\u0639\u064a\u0629 \u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u0628\u0627\u0635\u0627\u062a \u0641\u064a \u0627\u0644\u0644\u0627\u0630\u0642\u064a\u0629 300 \u0628\u0627\u0635 \u0646\u0634\u0637 + 300.md",
+      "x": 20,
+      "y": 2720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_check_database_rationale_1",
+      "type": "file",
+      "file": "\u0633\u0643\u0631\u064a\u0628\u062a \u0644\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0645\u0648\u062c\u0648\u062f\u0629 \u0641\u064a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a.md",
+      "x": 220,
+      "y": 2720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g1",
+      "type": "group",
+      "label": "API ViewSets & Serializers",
+      "x": 2500,
+      "y": 0,
+      "width": 1760,
+      "height": 2120,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_models_alert_str",
+      "type": "file",
+      "file": ".__str__()_8.md",
+      "x": 2520,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_complaint_str",
+      "type": "file",
+      "file": ".__str__()_9.md",
+      "x": 2720,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverserializer_get_last_activity_ts",
+      "type": "file",
+      "file": "._get_last_activity_ts().md",
+      "x": 2920,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverserializer_get_access_code",
+      "type": "file",
+      "file": ".get_access_code()_1.md",
+      "x": 2520,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_alertlistserializer_get_bus",
+      "type": "file",
+      "file": ".get_bus().md",
+      "x": 2720,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_activebusserializer_get_current_driver_name",
+      "type": "file",
+      "file": ".get_current_driver_name().md",
+      "x": 2920,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_get_current_driver_name",
+      "type": "file",
+      "file": ".get_current_driver_name()_1.md",
+      "x": 2520,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_activebusserializer_get_current_speed",
+      "type": "file",
+      "file": ".get_current_speed().md",
+      "x": 2720,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_activebusserializer_get_is_active",
+      "type": "file",
+      "file": ".get_is_active().md",
+      "x": 2920,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverserializer_get_is_active",
+      "type": "file",
+      "file": ".get_is_active()_2.md",
+      "x": 2520,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverserializer_get_last_activity",
+      "type": "file",
+      "file": ".get_last_activity().md",
+      "x": 2720,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_3.md",
+      "x": 2920,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_4.md",
+      "x": 2520,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_get_serializer_class",
+      "type": "file",
+      "file": ".get_serializer_class()_1.md",
+      "x": 2720,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_complaintviewset_get_serializer_class",
+      "type": "file",
+      "file": ".get_serializer_class()_3.md",
+      "x": 2920,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_buslineserializer_get_stops_count",
+      "type": "file",
+      "file": ".get_stops_count()_1.md",
+      "x": 2520,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_validate_qr_code_value",
+      "type": "file",
+      "file": ".validate_qr_code_value().md",
+      "x": 2720,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_apiview",
+      "type": "file",
+      "file": "APIView.md",
+      "x": 2920,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_activebusserializer",
+      "type": "file",
+      "file": "ActiveBusSerializer.md",
+      "x": 2520,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_alert",
+      "type": "file",
+      "file": "Alert.md",
+      "x": 2720,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_alertlistserializer",
+      "type": "file",
+      "file": "AlertListSerializer.md",
+      "x": 2920,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_alertserializer",
+      "type": "file",
+      "file": "AlertSerializer.md",
+      "x": 2520,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_alertviewset",
+      "type": "file",
+      "file": "AlertViewSet.md",
+      "x": 2720,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_382",
+      "type": "file",
+      "file": "Authenticate drivers using access codes and bind them to a single device..md",
+      "x": 2920,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_buslineserializer",
+      "type": "file",
+      "file": "BusLineSerializer.md",
+      "x": 2520,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset",
+      "type": "file",
+      "file": "BusLineViewSet.md",
+      "x": 2720,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_buslocationlogserializer",
+      "type": "file",
+      "file": "BusLocationLogSerializer.md",
+      "x": 2920,
+      "y": 720,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslocationlogviewset",
+      "type": "file",
+      "file": "BusLocationLogViewSet.md",
+      "x": 2520,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer",
+      "type": "file",
+      "file": "BusSerializer.md",
+      "x": 2720,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busstopliteserializer",
+      "type": "file",
+      "file": "BusStopLiteSerializer.md",
+      "x": 2920,
+      "y": 800,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busstopserializer",
+      "type": "file",
+      "file": "BusStopSerializer.md",
+      "x": 2520,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset",
+      "type": "file",
+      "file": "BusStopViewSet.md",
+      "x": 2720,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busstopwithorderserializer",
+      "type": "file",
+      "file": "BusStopWithOrderSerializer.md",
+      "x": 2920,
+      "y": 880,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset",
+      "type": "file",
+      "file": "BusViewSet.md",
+      "x": 2520,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_288",
+      "type": "file",
+      "file": "Compact alert serializer for dashboard polling..md",
+      "x": 2720,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_complaint",
+      "type": "file",
+      "file": "Complaint.md",
+      "x": 2920,
+      "y": 960,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_complaintcreateserializer",
+      "type": "file",
+      "file": "ComplaintCreateSerializer.md",
+      "x": 2520,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_complaintserializer",
+      "type": "file",
+      "file": "ComplaintSerializer.md",
+      "x": 2720,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_complaintviewset",
+      "type": "file",
+      "file": "ComplaintViewSet.md",
+      "x": 2920,
+      "y": 1040,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_131",
+      "type": "file",
+      "file": "Convert empty string to None to avoid unique constraint violation in SQL Server.md",
+      "x": 2520,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_267",
+      "type": "file",
+      "file": "Deprecated - use BusLineStopSerializer instead.md",
+      "x": 2720,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverauthview",
+      "type": "file",
+      "file": "DriverAuthView.md",
+      "x": 2920,
+      "y": 1120,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_driverserializer",
+      "type": "file",
+      "file": "DriverSerializer.md",
+      "x": 2520,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset",
+      "type": "file",
+      "file": "DriverViewSet.md",
+      "x": 2720,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_341",
+      "type": "file",
+      "file": "Get the access code from related DriverAccessKey.md",
+      "x": 2920,
+      "y": 1200,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_166",
+      "type": "file",
+      "file": "Get the name of the driver assigned to this bus.md",
+      "x": 2520,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_258",
+      "type": "file",
+      "file": "Lightweight bus stop payload for maplist startup paths..md",
+      "x": 2720,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_74",
+      "type": "file",
+      "file": "Lightweight serializer used for high-volume active bus fetches..md",
+      "x": 2920,
+      "y": 1280,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_locationserializer",
+      "type": "file",
+      "file": "LocationSerializer.md",
+      "x": 2520,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_locationviewset",
+      "type": "file",
+      "file": "LocationViewSet.md",
+      "x": 2720,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1151",
+      "type": "file",
+      "file": "Optimize common bus queries for API listactive endpoints..md",
+      "x": 2920,
+      "y": 1360,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_238",
+      "type": "file",
+      "file": "Represents alerts generated by the system..md",
+      "x": 2520,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_265",
+      "type": "file",
+      "file": "Represents user complaints about buses or drivers.     \u0634\u0643\u0627\u0648\u064a \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646.md",
+      "x": 2720,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_424",
+      "type": "file",
+      "file": "Serializer for creating complaints (simpler, for user submission).md",
+      "x": 2920,
+      "y": 1440,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_398",
+      "type": "file",
+      "file": "Serializer for user complaints     \u0633\u064a\u0631\u064a\u0644\u0627\u064a\u0632\u0631 \u0627\u0644\u0634\u0643\u0627\u0648\u064a.md",
+      "x": 2520,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1863",
+      "type": "file",
+      "file": "ViewSet for handling user complaints.     \u0646\u0638\u0627\u0645 \u0625\u062f\u0627\u0631\u0629 \u0634\u0643\u0627\u0648\u064a \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646          -.md",
+      "x": 2720,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_py",
+      "type": "file",
+      "file": "serializers.py.md",
+      "x": 2920,
+      "y": 1520,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_385",
+      "type": "file",
+      "file": "\u0625\u0631\u062c\u0627\u0639 \u0648\u0642\u062a \u0622\u062e\u0631 \u0646\u0634\u0627\u0637 \u0644\u0644\u0633\u0627\u0626\u0642 (\u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b \u0645\u0648\u0642\u0639 \u0645\u0646 \u0627\u0644\u0628\u0627\u0635).md",
+      "x": 2520,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_368",
+      "type": "file",
+      "file": "\u0627\u0644\u0633\u0627\u0626\u0642 \u064a\u0639\u062a\u0628\u0631 \u0646\u0634\u0637 \u0641\u0642\u0637 \u0625\u0630\u0627         1. \u0644\u062f\u064a\u0647 \u0628\u0627\u0635 \u0645\u062e\u0635\u0635         2. \u0627\u0644\u0628\u0627\u0635 \u0623\u0631\u0633\u0644 \u062a\u062d\u062f\u064a\u062b \u0645.md",
+      "x": 2720,
+      "y": 1600,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g2",
+      "type": "group",
+      "label": "Dashboard Web Views & Custom Webhooks",
+      "x": 4340,
+      "y": 0,
+      "width": 1100,
+      "height": 920,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1931",
+      "type": "file",
+      "file": "Simple endpoint for submitting complaints (no authentication required).     \u0646\u0642\u0637\u0629.md",
+      "x": 4360,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_init_py",
+      "type": "file",
+      "file": "__init__.py_1.md",
+      "x": 4560,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_admin_dashboard",
+      "type": "file",
+      "file": "admin_dashboard().md",
+      "x": 4760,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_urls_custom_logout",
+      "type": "file",
+      "file": "custom_logout().md",
+      "x": 4360,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_dashboard_test_view",
+      "type": "file",
+      "file": "dashboard_test_view().md",
+      "x": 4560,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_emergency_dispatch",
+      "type": "file",
+      "file": "emergency_dispatch().md",
+      "x": 4760,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_py",
+      "type": "file",
+      "file": "frontend_views.py.md",
+      "x": 4360,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_manage_buses_view",
+      "type": "file",
+      "file": "manage_buses_view().md",
+      "x": 4560,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_manage_complaints_view",
+      "type": "file",
+      "file": "manage_complaints_view().md",
+      "x": 4760,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_manage_drivers_view",
+      "type": "file",
+      "file": "manage_drivers_view().md",
+      "x": 4360,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_manage_routes_view",
+      "type": "file",
+      "file": "manage_routes_view().md",
+      "x": 4560,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_manage_stops_view",
+      "type": "file",
+      "file": "manage_stops_view().md",
+      "x": 4760,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1956",
+      "type": "file",
+      "file": "n8n Webhook - \u0627\u0633\u062a\u0642\u0628\u0627\u0644 \u0627\u0644\u062a\u0646\u0628\u0624\u0627\u062a \u0645\u0646 AI     Receives AI predictions from n8n workfl.md",
+      "x": 4360,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_n8n_predictions_webhook",
+      "type": "file",
+      "file": "n8n_predictions_webhook().md",
+      "x": 4560,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_reports_view",
+      "type": "file",
+      "file": "reports_view().md",
+      "x": 4760,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_frontend_views_route_detail_view",
+      "type": "file",
+      "file": "route_detail_view().md",
+      "x": 4360,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_routing_py",
+      "type": "file",
+      "file": "routing.py.md",
+      "x": 4560,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_send_driver_notification",
+      "type": "file",
+      "file": "send_driver_notification().md",
+      "x": 4760,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_submit_complaint",
+      "type": "file",
+      "file": "submit_complaint().md",
+      "x": 4360,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_urls_py",
+      "type": "file",
+      "file": "urls.py_1.md",
+      "x": 4560,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1999",
+      "type": "file",
+      "file": "\u0625\u0631\u0633\u0627\u0644 \u0625\u0634\u0639\u0627\u0631 \u0644\u0633\u0627\u0626\u0642 \u0645\u0639\u064a\u0646     Send notification to a specific driver via WebSocket.md",
+      "x": 4760,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_2044",
+      "type": "file",
+      "file": "\u0646\u0634\u0631 \u0628\u0627\u0635 \u0637\u0648\u0627\u0631\u0626 \u0644\u062e\u0637 \u0645\u0632\u062f\u062d\u0645     Emergency dispatch - send available bus to crowded r.md",
+      "x": 4360,
+      "y": 640,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g3",
+      "type": "group",
+      "label": "Bus Movement Simulation Scripts",
+      "x": 5520,
+      "y": 0,
+      "width": 1100,
+      "height": 820,
+      "color": "4"
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_127",
+      "type": "file",
+      "file": "Calculate distance between two points in meters.md",
+      "x": 5540,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_148",
+      "type": "file",
+      "file": "Get driver token for authentication.md",
+      "x": 5740,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_93",
+      "type": "file",
+      "file": "Get or create a demo bus with specific license plate.md",
+      "x": 5940,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_26",
+      "type": "file",
+      "file": "Get ordered stops for a line.md",
+      "x": 5540,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_141",
+      "type": "file",
+      "file": "Interpolate position between two points.md",
+      "x": 5740,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_208",
+      "type": "file",
+      "file": "Run the demo - move bus through all stops.md",
+      "x": 5940,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_171",
+      "type": "file",
+      "file": "Send POST request to update bus location (like driver app does).md",
+      "x": 5540,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_build_api_url",
+      "type": "file",
+      "file": "_build_api_url().md",
+      "x": 5740,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_bus_has_field",
+      "type": "file",
+      "file": "_bus_has_field().md",
+      "x": 5940,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_calculate_distance",
+      "type": "file",
+      "file": "calculate_distance().md",
+      "x": 5540,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_py",
+      "type": "file",
+      "file": "demo_bus_movement.py.md",
+      "x": 5740,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_find_first_line_with_stops",
+      "type": "file",
+      "file": "find_first_line_with_stops().md",
+      "x": 5940,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_get_driver_token",
+      "type": "file",
+      "file": "get_driver_token().md",
+      "x": 5540,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_get_line_stops",
+      "type": "file",
+      "file": "get_line_stops().md",
+      "x": 5740,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_get_or_create_demo_bus",
+      "type": "file",
+      "file": "get_or_create_demo_bus().md",
+      "x": 5940,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_interpolate_position",
+      "type": "file",
+      "file": "interpolate_position().md",
+      "x": 5540,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_main",
+      "type": "file",
+      "file": "main()_1.md",
+      "x": 5740,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_run_demo",
+      "type": "file",
+      "file": "run_demo().md",
+      "x": 5940,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_update_bus_location",
+      "type": "file",
+      "file": "update_bus_location().md",
+      "x": 5540,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_bus_movement_rationale_1",
+      "type": "file",
+      "file": "\u062f\u064a\u0645\u0648 \u0644\u062d\u0631\u0643\u0629 \u0628\u0627\u0635 \u0639\u0644\u0649 \u062e\u0637 \u0627\u0644\u062f\u0627\u0626\u0631\u064a \u0627\u0644\u0634\u0645\u0627\u0644\u064a \u064a\u062d\u0631\u0643 \u0627\u0644\u0628\u0627\u0635 \u062a\u0644\u0642\u0627\u0626\u064a\u0627 \u0628\u064a\u0646 \u0627\u0644\u0645\u0648\u0627\u0642\u0641 \u0645\u0639 \u062d\u0633\u0627\u0628 ET.md",
+      "x": 5740,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g4",
+      "type": "group",
+      "label": "Route Geometry & Metrics Helper Functions",
+      "x": 6700,
+      "y": 0,
+      "width": 1100,
+      "height": 820,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_2016",
+      "type": "file",
+      "file": "TODO \u0625\u0631\u0633\u0627\u0644 \u0639\u0628\u0631 WebSocket (\u064a\u062d\u062a\u0627\u062c \u062a\u0641\u0639\u064a\u0644 channels).md",
+      "x": 6720,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_747",
+      "type": "file",
+      "file": "Fast aggregate metrics endpoint used by dashboard startup and refresh..md",
+      "x": 6920,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_232",
+      "type": "file",
+      "file": "Projects GPS point (point_lat, point_lon) onto segment (A - B).     Returns (s.md",
+      "x": 7120,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_find_bus_position_on_route",
+      "type": "file",
+      "file": "_find_bus_position_on_route().md",
+      "x": 6720,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_get_period_range",
+      "type": "file",
+      "file": "_get_period_range().md",
+      "x": 6920,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_point_to_segment_distance",
+      "type": "file",
+      "file": "_point_to_segment_distance().md",
+      "x": 7120,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_snap_point_to_segment",
+      "type": "file",
+      "file": "_snap_point_to_segment().md",
+      "x": 6720,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_sum_distance_from_logs",
+      "type": "file",
+      "file": "_sum_distance_from_logs().md",
+      "x": 6920,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_bus_distance_report",
+      "type": "file",
+      "file": "bus_distance_report().md",
+      "x": 7120,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_dashboard_metrics",
+      "type": "file",
+      "file": "dashboard_metrics().md",
+      "x": 6720,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_haversine",
+      "type": "file",
+      "file": "haversine().md",
+      "x": 6920,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_pending",
+      "type": "file",
+      "file": "pending().md",
+      "x": 7120,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_regenerate_access_code",
+      "type": "file",
+      "file": "regenerate_access_code().md",
+      "x": 6720,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_reject",
+      "type": "file",
+      "file": "reject().md",
+      "x": 6920,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_resolve",
+      "type": "file",
+      "file": "resolve().md",
+      "x": 7120,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_stops_with_order",
+      "type": "file",
+      "file": "stops_with_order().md",
+      "x": 6720,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_py",
+      "type": "file",
+      "file": "views.py.md",
+      "x": 6920,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_260",
+      "type": "file",
+      "file": "\u062a\u062d\u062f\u064a\u062f \u0645\u0648\u0642\u0639 \u0627\u0644\u0628\u0627\u0635 \u0639\u0644\u0649 \u0627\u0644\u0645\u0633\u0627\u0631 - \u0628\u064a\u0646 \u0623\u064a \u0645\u062d\u0637\u062a\u064a\u0646.     Find which segment the bus is o.md",
+      "x": 7120,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_195",
+      "type": "file",
+      "file": "\u062d\u0633\u0627\u0628 \u0623\u0642\u0631\u0628 \u0645\u0633\u0627\u0641\u0629 \u0645\u0646 \u0646\u0642\u0637\u0629 \u0625\u0644\u0649 \u0645\u0642\u0637\u0639 \u062e\u0637\u064a (\u0628\u064a\u0646 \u0645\u062d\u0637\u062a\u064a\u0646).     Calculate the perpendicul.md",
+      "x": 6720,
+      "y": 560,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g5",
+      "type": "group",
+      "label": "Active Fleet Views & Stop Reports",
+      "x": 7880,
+      "y": 0,
+      "width": 1100,
+      "height": 720,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_limited_queryset",
+      "type": "file",
+      "file": "._limited_queryset().md",
+      "x": 7900,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_alertviewset_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_5.md",
+      "x": 8100,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_2.md",
+      "x": 8300,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset_get_queryset",
+      "type": "file",
+      "file": ".get_queryset()_6.md",
+      "x": 7900,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_alertviewset_get_serializer_class",
+      "type": "file",
+      "file": ".get_serializer_class()_2.md",
+      "x": 8100,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_get_serializer_class",
+      "type": "file",
+      "file": ".get_serializer_class().md",
+      "x": 8300,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_alertviewset_list",
+      "type": "file",
+      "file": ".list()_3.md",
+      "x": 7900,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset_list",
+      "type": "file",
+      "file": ".list()_1.md",
+      "x": 8100,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_list",
+      "type": "file",
+      "file": ".list().md",
+      "x": 8300,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_list",
+      "type": "file",
+      "file": ".list()_2.md",
+      "x": 7900,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset_list",
+      "type": "file",
+      "file": ".list()_4.md",
+      "x": 8100,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_490",
+      "type": "file",
+      "file": "API endpoint for n8n to fetch completed tripslogs in the last X hours     to an.md",
+      "x": 8300,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_build_cache_key",
+      "type": "file",
+      "file": "_build_cache_key().md",
+      "x": 7900,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_is_truthy",
+      "type": "file",
+      "file": "_is_truthy().md",
+      "x": 8100,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_parse_limit",
+      "type": "file",
+      "file": "_parse_limit().md",
+      "x": 8300,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_active_buses",
+      "type": "file",
+      "file": "active_buses().md",
+      "x": 7900,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_fleet_performance",
+      "type": "file",
+      "file": "fleet_performance().md",
+      "x": 8100,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_stop_frequency_report",
+      "type": "file",
+      "file": "stop_frequency_report().md",
+      "x": 8300,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g6",
+      "type": "group",
+      "label": "ETA Snapping & Realtime Calculations",
+      "x": 9060,
+      "y": 0,
+      "width": 1100,
+      "height": 720,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_views_driverauthview_post",
+      "type": "file",
+      "file": ".post().md",
+      "x": 9080,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_tests_backendperformancetests_test_ordered_stops_is_cached",
+      "type": "file",
+      "file": ".test_ordered_stops_is_cached().md",
+      "x": 9280,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_330",
+      "type": "file",
+      "file": "Given a starting point (lat, lon) and an ordered list of BusLineStop, compute cu.md",
+      "x": 9480,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_123",
+      "type": "file",
+      "file": "Normalize license plates by stripping separators and upper-casing alphanumerics..md",
+      "x": 9080,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_111",
+      "type": "file",
+      "file": "Read TokenBearer authorization header and return the token value..md",
+      "x": 9280,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_130",
+      "type": "file",
+      "file": "Reject suspicious SQL payloads before touching the database layer..md",
+      "x": 9480,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_298",
+      "type": "file",
+      "file": "Returns the latest reported speed for a bus in kmh.     Falls back to default_s.md",
+      "x": 9080,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_compute_cumulative_distances_from_point",
+      "type": "file",
+      "file": "_compute_cumulative_distances_from_point().md",
+      "x": 9280,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_ensure_safe_input",
+      "type": "file",
+      "file": "_ensure_safe_input().md",
+      "x": 9480,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_extract_driver_token",
+      "type": "file",
+      "file": "_extract_driver_token().md",
+      "x": 9080,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_get_cache_version",
+      "type": "file",
+      "file": "_get_cache_version().md",
+      "x": 9280,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_latest_speed_kmh",
+      "type": "file",
+      "file": "_latest_speed_kmh().md",
+      "x": 9480,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_normalize_plate",
+      "type": "file",
+      "file": "_normalize_plate().md",
+      "x": 9080,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_ordered_stops_for_line",
+      "type": "file",
+      "file": "_ordered_stops_for_line().md",
+      "x": 9280,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_eta",
+      "type": "file",
+      "file": "eta().md",
+      "x": 9480,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_stops_with_eta",
+      "type": "file",
+      "file": "stops_with_eta().md",
+      "x": 9080,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_update_location",
+      "type": "file",
+      "file": "update_location().md",
+      "x": 9280,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g7",
+      "type": "group",
+      "label": "WebSocket Server Consumers",
+      "x": 10240,
+      "y": 0,
+      "width": 880,
+      "height": 720,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer_bus_inactive",
+      "type": "file",
+      "file": ".bus_inactive().md",
+      "x": 10260,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer_bus_location_update",
+      "type": "file",
+      "file": ".bus_location_update().md",
+      "x": 10460,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer_connect",
+      "type": "file",
+      "file": ".connect().md",
+      "x": 10660,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer_disconnect",
+      "type": "file",
+      "file": ".disconnect().md",
+      "x": 10260,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer_receive",
+      "type": "file",
+      "file": ".receive().md",
+      "x": 10460,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_14",
+      "type": "file",
+      "file": "Async WebSocket consumer for real-time bus location updates.          Features.md",
+      "x": 10660,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_asyncwebsocketconsumer",
+      "type": "file",
+      "file": "AsyncWebsocketConsumer.md",
+      "x": 10260,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_buslocationconsumer",
+      "type": "file",
+      "file": "BusLocationConsumer.md",
+      "x": 10460,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_28",
+      "type": "file",
+      "file": "Handle WebSocket connection with authentication.         Client \u064a\u062c\u0628 \u064a\u0631\u0633\u0644 token \u0641.md",
+      "x": 10660,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_67",
+      "type": "file",
+      "file": "Handle WebSocket disconnection and cleanup..md",
+      "x": 10260,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_128",
+      "type": "file",
+      "file": "Handle bus_inactive event - sent when driver app stops.         \u064a\u062a\u0645 \u0627\u0633\u062a\u062f\u0639\u0627\u0624\u0647\u0627 \u0639\u0646.md",
+      "x": 10460,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_78",
+      "type": "file",
+      "file": "Handle incoming WebSocket messages from client.         \u064a\u0645\u0643\u0646 \u0627\u0633\u062a\u062e\u062f\u0627\u0645\u0647 \u0644\u0644\u0645\u0633\u062a\u0642\u0628\u0644 (.md",
+      "x": 10660,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_112",
+      "type": "file",
+      "file": "Receive message from group and send to WebSocket client.         \u064a\u062a\u0645 \u0627\u0633\u062a\u062f\u0639\u0627\u0624\u0647\u0627 \u0639.md",
+      "x": 10260,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_authenticate_token",
+      "type": "file",
+      "file": "authenticate_token().md",
+      "x": 10460,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_py",
+      "type": "file",
+      "file": "consumers.py.md",
+      "x": 10660,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_consumers_get_user_from_token",
+      "type": "file",
+      "file": "get_user_from_token().md",
+      "x": 10260,
+      "y": 480,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g8",
+      "type": "group",
+      "label": "Stop Mutation & Cache Invalidation",
+      "x": 11200,
+      "y": 0,
+      "width": 880,
+      "height": 620,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_create",
+      "type": "file",
+      "file": ".create().md",
+      "x": 11220,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_complaintviewset_create",
+      "type": "file",
+      "file": ".create()_2.md",
+      "x": 11420,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_destroy",
+      "type": "file",
+      "file": ".destroy().md",
+      "x": 11620,
+      "y": 80,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset_perform_create",
+      "type": "file",
+      "file": ".perform_create().md",
+      "x": 11220,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset_perform_destroy",
+      "type": "file",
+      "file": ".perform_destroy().md",
+      "x": 11420,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_buslineviewset_perform_update",
+      "type": "file",
+      "file": ".perform_update().md",
+      "x": 11620,
+      "y": 160,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busstopviewset_update",
+      "type": "file",
+      "file": ".update().md",
+      "x": 11220,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1842",
+      "type": "file",
+      "file": "Handles deleting a specific BusLineStop entry..md",
+      "x": 11420,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_bump_cache_version",
+      "type": "file",
+      "file": "_bump_cache_version().md",
+      "x": 11620,
+      "y": 240,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_invalidate_busline_cache",
+      "type": "file",
+      "file": "_invalidate_busline_cache().md",
+      "x": 11220,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_invalidate_busstop_cache",
+      "type": "file",
+      "file": "_invalidate_busstop_cache().md",
+      "x": 11420,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_add_stop",
+      "type": "file",
+      "file": "add_stop().md",
+      "x": 11620,
+      "y": 320,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_bus_line_stop_detail_view",
+      "type": "file",
+      "file": "bus_line_stop_detail_view().md",
+      "x": 11220,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_update_stops",
+      "type": "file",
+      "file": "update_stops().md",
+      "x": 11420,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1880",
+      "type": "file",
+      "file": "\u062a\u0642\u062f\u064a\u0645 \u0634\u0643\u0648\u0649 \u062c\u062f\u064a\u062f\u0629         Submit a new complaint.md",
+      "x": 11620,
+      "y": 400,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g9",
+      "type": "group",
+      "label": "Driver Allocation & Cache Invalidation",
+      "x": 0,
+      "y": 3600,
+      "width": 880,
+      "height": 620,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset_create",
+      "type": "file",
+      "file": ".create()_1.md",
+      "x": 20,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset_destroy",
+      "type": "file",
+      "file": ".destroy()_1.md",
+      "x": 220,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_perform_create",
+      "type": "file",
+      "file": ".perform_create()_1.md",
+      "x": 420,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_perform_destroy",
+      "type": "file",
+      "file": ".perform_destroy()_1.md",
+      "x": 20,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_busviewset_perform_update",
+      "type": "file",
+      "file": ".perform_update()_1.md",
+      "x": 220,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_driverviewset_update",
+      "type": "file",
+      "file": ".update()_1.md",
+      "x": 420,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_2109",
+      "type": "file",
+      "file": "Apply daily allocations from n8n by assigning buses to routes.     Expected payl.md",
+      "x": 20,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1196",
+      "type": "file",
+      "file": "Handle empty qr_code_value to avoid unique constraint violation in SQL Server.md",
+      "x": 220,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1205",
+      "type": "file",
+      "file": "Handle empty qr_code_value to avoid unique constraint violation in SQL Server_1.md",
+      "x": 420,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_invalidate_bus_cache",
+      "type": "file",
+      "file": "_invalidate_bus_cache().md",
+      "x": 20,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_invalidate_driver_cache",
+      "type": "file",
+      "file": "_invalidate_driver_cache().md",
+      "x": 220,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_apply_daily_allocations",
+      "type": "file",
+      "file": "apply_daily_allocations().md",
+      "x": 420,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_views_issue_access_code",
+      "type": "file",
+      "file": "issue_access_code().md",
+      "x": 20,
+      "y": 4000,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g10",
+      "type": "group",
+      "label": "HTML Frontend Templates",
+      "x": 2500,
+      "y": 3600,
+      "width": 880,
+      "height": 520,
+      "color": "5"
+    },
+    {
+      "id": "n_admin_dashboard_layout",
+      "type": "file",
+      "file": "Admin Dashboard Base Layout.md",
+      "x": 2520,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_content_metrics",
+      "type": "file",
+      "file": "Dashboard Content View.md",
+      "x": 2720,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_dashboard_test_map",
+      "type": "file",
+      "file": "Dashboard Map Verification View.md",
+      "x": 2920,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_reports_template",
+      "type": "file",
+      "file": "Fleet Reports Template.md",
+      "x": 2520,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_test_map_template",
+      "type": "file",
+      "file": "Leaflet Map Test Template.md",
+      "x": 2720,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_buses_template",
+      "type": "file",
+      "file": "Manage Buses Template.md",
+      "x": 2920,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_complaints_template",
+      "type": "file",
+      "file": "Manage Complaints Template.md",
+      "x": 2520,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_drivers_template",
+      "type": "file",
+      "file": "Manage Drivers Template.md",
+      "x": 2720,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_routes_template",
+      "type": "file",
+      "file": "Manage Routes Template.md",
+      "x": 2920,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_stops_template",
+      "type": "file",
+      "file": "Manage Stops Template.md",
+      "x": 2520,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_route_detail_template",
+      "type": "file",
+      "file": "Route Detail Template.md",
+      "x": 2720,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g11",
+      "type": "group",
+      "label": "Route Test Simulation Scripts",
+      "x": 4340,
+      "y": 3600,
+      "width": 880,
+      "height": 520,
+      "color": "6"
+    },
+    {
+      "id": "n_archive_demo_route_test_rationale_1",
+      "type": "file",
+      "file": "Demo move one bus along a single line multiple times..md",
+      "x": 4360,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_build_api_url",
+      "type": "file",
+      "file": "_build_api_url()_1.md",
+      "x": 4560,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_extract_stop_coords",
+      "type": "file",
+      "file": "_extract_stop_coords().md",
+      "x": 4760,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_py",
+      "type": "file",
+      "file": "demo_route_test.py.md",
+      "x": 4360,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_ensure_driver_token",
+      "type": "file",
+      "file": "ensure_driver_token().md",
+      "x": 4560,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_find_line_with_stops",
+      "type": "file",
+      "file": "find_line_with_stops().md",
+      "x": 4760,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_get_or_create_bus",
+      "type": "file",
+      "file": "get_or_create_bus().md",
+      "x": 4360,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_interpolate",
+      "type": "file",
+      "file": "interpolate().md",
+      "x": 4560,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_main",
+      "type": "file",
+      "file": "main()_2.md",
+      "x": 4760,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_run_route",
+      "type": "file",
+      "file": "run_route().md",
+      "x": 4360,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_demo_route_test_update_bus_location",
+      "type": "file",
+      "file": "update_bus_location()_1.md",
+      "x": 4560,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g12",
+      "type": "group",
+      "label": "SQL Server Connection Utilities",
+      "x": 5520,
+      "y": 3600,
+      "width": 880,
+      "height": 520,
+      "color": "1"
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_rationale_53",
+      "type": "file",
+      "file": "Check Django database settings..md",
+      "x": 5540,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_rationale_34",
+      "type": "file",
+      "file": "Check if ODBC drivers are installed..md",
+      "x": 5740,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_rationale_120",
+      "type": "file",
+      "file": "Check if the database exists..md",
+      "x": 5940,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_rationale_1",
+      "type": "file",
+      "file": "Enhanced SQL Server Connection Test for Bus Tracking System  This script tests t.md",
+      "x": 5540,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_rationale_76",
+      "type": "file",
+      "file": "Test actual database connection..md",
+      "x": 5740,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_main",
+      "type": "file",
+      "file": "main()_5.md",
+      "x": 5940,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_test_connection",
+      "type": "file",
+      "file": "test_connection().md",
+      "x": 5540,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_test_database_exists",
+      "type": "file",
+      "file": "test_database_exists().md",
+      "x": 5740,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_test_pyodbc_drivers",
+      "type": "file",
+      "file": "test_pyodbc_drivers().md",
+      "x": 5940,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_test_settings",
+      "type": "file",
+      "file": "test_settings().md",
+      "x": 5540,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_test_sql_connection_enhanced_py",
+      "type": "file",
+      "file": "test_sql_connection_enhanced.py.md",
+      "x": 5740,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g13",
+      "type": "group",
+      "label": "Realistic Fleet Dataset Generator",
+      "x": 6700,
+      "y": 3600,
+      "width": 880,
+      "height": 520,
+      "color": "2"
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_rationale_150",
+      "type": "file",
+      "file": "Apply random jitter in meters around a coordinate and clamp to city bounds..md",
+      "x": 6720,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_rationale_1",
+      "type": "file",
+      "file": "Generate a realistic synthetic dataset for Latakia operations - 30 bus lines.md",
+      "x": 6920,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_rationale_165",
+      "type": "file",
+      "file": "Return projection t and distance to segment in degrees (planar approximation)..md",
+      "x": 7120,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_rationale_184",
+      "type": "file",
+      "file": "Weighted allocation to keep central lines denser and preserve exact total..md",
+      "x": 6720,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_allocate_buses_per_line",
+      "type": "file",
+      "file": "allocate_buses_per_line().md",
+      "x": 6920,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_clamp",
+      "type": "file",
+      "file": "clamp().md",
+      "x": 7120,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_py",
+      "type": "file",
+      "file": "generate_realistic_700_active_dataset.py.md",
+      "x": 6720,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "type": "file",
+      "file": "jitter_coordinates().md",
+      "x": 6920,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_main",
+      "type": "file",
+      "file": "main()_4.md",
+      "x": 7120,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "type": "file",
+      "file": "projection_t_and_distance().md",
+      "x": 6720,
+      "y": 3920,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g14",
+      "type": "group",
+      "label": "System Documentation & Requirements",
+      "x": 7880,
+      "y": 3600,
+      "width": 660,
+      "height": 420,
+      "color": "3"
+    },
+    {
+      "id": "n_readme_bus_tracking_system",
+      "type": "file",
+      "file": "Bus Tracking System Backend.md",
+      "x": 7900,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_line_stops_readme_buslinestop",
+      "type": "file",
+      "file": "BusLineStop Database Design.md",
+      "x": 8100,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_driver_device_binding",
+      "type": "file",
+      "file": "Driver Device Binding Mechanism.md",
+      "x": 8300,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_eta_calculations",
+      "type": "file",
+      "file": "ETA Calculation Engine.md",
+      "x": 7900,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_sql_server_quickstart_db",
+      "type": "file",
+      "file": "MSSQL Integration Quickstart.md",
+      "x": 8100,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_sql_server_setup_instructions",
+      "type": "file",
+      "file": "MSSQL Server TCPIP Setup.md",
+      "x": 8300,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_readme_test_data_generation",
+      "type": "file",
+      "file": "Mock Data Generation Process.md",
+      "x": 7900,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_requirements_dependencies",
+      "type": "file",
+      "file": "Python Package Requirements.md",
+      "x": 8100,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_requirements_simple_dependencies",
+      "type": "file",
+      "file": "Simplified Python Dependencies.md",
+      "x": 8300,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g15",
+      "type": "group",
+      "label": "Django Management Commands",
+      "x": 9060,
+      "y": 3600,
+      "width": 660,
+      "height": 420,
+      "color": "4"
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_command_check_inactive_buses",
+      "type": "file",
+      "file": "._check_inactive_buses().md",
+      "x": 9080,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_command_add_arguments",
+      "type": "file",
+      "file": ".add_arguments().md",
+      "x": 9280,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_command_handle",
+      "type": "file",
+      "file": ".handle().md",
+      "x": 9480,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_basecommand",
+      "type": "file",
+      "file": "BaseCommand.md",
+      "x": 9080,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_command",
+      "type": "file",
+      "file": "Command.md",
+      "x": 9280,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_management_commands_monitor_inactive_buses_py",
+      "type": "file",
+      "file": "monitor_inactive_buses.py.md",
+      "x": 9480,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_rationale_69",
+      "type": "file",
+      "file": "\u0641\u062d\u0635 \u0627\u0644\u0628\u0627\u0635\u0627\u062a \u0648\u0625\u0631\u0633\u0627\u0644 bus_inactive \u0644\u0644\u062a\u064a \u062a\u0648\u0642\u0641\u062a.md",
+      "x": 9080,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_commands_monitor_inactive_buses_rationale_1",
+      "type": "file",
+      "file": "\u0645\u0631\u0627\u0642\u0628 \u0627\u0644\u0628\u0627\u0635\u0627\u062a \u063a\u064a\u0631 \u0627\u0644\u0646\u0634\u0637\u0629 - \u064a\u0631\u0633\u0644 bus_inactive \u0639\u0628\u0631 WebSocket Bus Staleness Monitor.md",
+      "x": 9280,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g16",
+      "type": "group",
+      "label": "Ngrok Middleware Integration",
+      "x": 10240,
+      "y": 3600,
+      "width": 660,
+      "height": 420,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_middleware_ngrokheadermiddleware_call",
+      "type": "file",
+      "file": ".__call__().md",
+      "x": 10260,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_ngrokheadermiddleware_init",
+      "type": "file",
+      "file": ".__init__().md",
+      "x": 10460,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_ngrokheadermiddleware_process_request",
+      "type": "file",
+      "file": ".process_request().md",
+      "x": 10660,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_rationale_27",
+      "type": "file",
+      "file": "Add ngrok header to bypass browser warning.md",
+      "x": 10260,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_rationale_1",
+      "type": "file",
+      "file": "Middleware for handling ngrok and CORS headers.md",
+      "x": 10460,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_rationale_6",
+      "type": "file",
+      "file": "Middleware to handle ngrok browser warning by adding required header.md",
+      "x": 10660,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_ngrokheadermiddleware",
+      "type": "file",
+      "file": "NgrokHeaderMiddleware.md",
+      "x": 10260,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_middleware_py",
+      "type": "file",
+      "file": "middleware.py.md",
+      "x": 10460,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g17",
+      "type": "group",
+      "label": "Realtime Bus Speed Serializer",
+      "x": 11200,
+      "y": 3600,
+      "width": 660,
+      "height": 420,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_get_latest_log_fields",
+      "type": "file",
+      "file": "._get_latest_log_fields().md",
+      "x": 11220,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_get_current_speed",
+      "type": "file",
+      "file": ".get_current_speed()_1.md",
+      "x": 11420,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_get_is_active",
+      "type": "file",
+      "file": ".get_is_active()_1.md",
+      "x": 11620,
+      "y": 3680,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busserializer_get_last_update",
+      "type": "file",
+      "file": ".get_last_update().md",
+      "x": 11220,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_142",
+      "type": "file",
+      "file": "Return latest timestampspeed either from queryset annotations or cached DB look.md",
+      "x": 11420,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_199",
+      "type": "file",
+      "file": "\u0625\u0631\u062c\u0627\u0639 \u0627\u0644\u0633\u0631\u0639\u0629 \u0627\u0644\u062d\u0627\u0644\u064a\u0629 \u0645\u0646 \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b.md",
+      "x": 11620,
+      "y": 3760,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_192",
+      "type": "file",
+      "file": "\u0625\u0631\u062c\u0627\u0639 \u0648\u0642\u062a \u0622\u062e\u0631 \u062a\u062d\u062f\u064a\u062b \u0645\u0648\u0642\u0639.md",
+      "x": 11220,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_176",
+      "type": "file",
+      "file": "\u0627\u0644\u0628\u0627\u0635 \u064a\u0639\u062a\u0628\u0631 \u0646\u0634\u0637 \u0625\u0630\u0627 \u0623\u0631\u0633\u0644 \u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0633\u0627\u0626\u0642 \u0645\u0648\u0642\u0639 \u062e\u0644\u0627\u0644 \u0622\u062e\u0631 \u062f\u0642\u064a\u0642\u0629         Bus is active.md",
+      "x": 11420,
+      "y": 3840,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g18",
+      "type": "group",
+      "label": "Driver Access Key Validation",
+      "x": 0,
+      "y": 4300,
+      "width": 660,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_models_driveraccesskey_regenerate_code",
+      "type": "file",
+      "file": ".regenerate_code().md",
+      "x": 20,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_generate_code",
+      "type": "file",
+      "file": "_generate_code().md",
+      "x": 220,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_is_simple_pattern",
+      "type": "file",
+      "file": "_is_simple_pattern().md",
+      "x": 420,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_issue_for_driver",
+      "type": "file",
+      "file": "issue_for_driver().md",
+      "x": 20,
+      "y": 4460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_184",
+      "type": "file",
+      "file": "\u0625\u0639\u0627\u062f\u0629 \u062a\u0648\u0644\u064a\u062f \u0631\u0645\u0632 \u0627\u0644\u062f\u062e\u0648\u0644 \u0627\u0644\u0631\u0628\u0627\u0639\u064a \u0644\u0644\u0633\u0627\u0626\u0642.         \u064a\u064f\u0644\u063a\u064a \u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u0642\u062f\u064a\u0645 \u0648\u064a\u064f\u0646\u0634\u0626 \u0631\u0645\u0632\u0627\u064b \u062c.md",
+      "x": 220,
+      "y": 4460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g19",
+      "type": "group",
+      "label": "WebSocket Update Listener Script",
+      "x": 2500,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_archive_listen_websocket_listen_to_bus_updates",
+      "type": "file",
+      "file": "listen_to_bus_updates().md",
+      "x": 2520,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_listen_websocket_py",
+      "type": "file",
+      "file": "listen_websocket.py.md",
+      "x": 2720,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_listen_websocket_rationale_1",
+      "type": "file",
+      "file": "\u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0640 WebSocket \u0645\u0646 Python \u064a\u0633\u062a\u0645\u0639 \u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u062d\u0627\u0641\u0644\u0627\u062a \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629.md",
+      "x": 2920,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_listen_websocket_rationale_13",
+      "type": "file",
+      "file": "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0640 WebSocket \u0648\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639 \u0644\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a.md",
+      "x": 2520,
+      "y": 4460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g20",
+      "type": "group",
+      "label": "BusStop Serializer Extensions",
+      "x": 4340,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_serializers_busstopserializer_get_lines",
+      "type": "file",
+      "file": ".get_lines().md",
+      "x": 4360,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_busstopserializer_get_routes",
+      "type": "file",
+      "file": ".get_routes().md",
+      "x": 4560,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_253",
+      "type": "file",
+      "file": "Get all bus lines that pass through this stop with order info (backward compatib.md",
+      "x": 4760,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_serializers_rationale_234",
+      "type": "file",
+      "file": "Get all bus routeslines that pass through this stop.md",
+      "x": 4360,
+      "y": 4460,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g21",
+      "type": "group",
+      "label": "WebSocket Monitor Utilities",
+      "x": 5520,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_archive_monitor_websocket_listen_to_websocket",
+      "type": "file",
+      "file": "listen_to_websocket().md",
+      "x": 5540,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_monitor_websocket_py",
+      "type": "file",
+      "file": "monitor_websocket.py.md",
+      "x": 5740,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_monitor_websocket_rationale_1",
+      "type": "file",
+      "file": "\u0645\u0631\u0627\u0642\u0628\u0629 WebSocket - \u064a\u0633\u062a\u0645\u0639 \u0644\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a \u0627\u0644\u0642\u0627\u062f\u0645\u0629 \u0645\u0646 \u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0633\u0627\u0626\u0642.md",
+      "x": 5940,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g22",
+      "type": "group",
+      "label": "Django App Config",
+      "x": 6700,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_appconfig",
+      "type": "file",
+      "file": "AppConfig.md",
+      "x": 6720,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_apps_bustrackingconfig",
+      "type": "file",
+      "file": "BusTrackingConfig.md",
+      "x": 6920,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_apps_py",
+      "type": "file",
+      "file": "apps.py.md",
+      "x": 7120,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g23",
+      "type": "group",
+      "label": "Django Manage.py Entrypoint",
+      "x": 7880,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_buses_back_end_main_manage_rationale_8",
+      "type": "file",
+      "file": "Run administrative tasks..md",
+      "x": 7900,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_buses_back_end_main_manage_main",
+      "type": "file",
+      "file": "main().md",
+      "x": 8100,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_manage_py",
+      "type": "file",
+      "file": "manage.py.md",
+      "x": 8300,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g24",
+      "type": "group",
+      "label": "Simulation Guides",
+      "x": 9060,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_movement_guide_simulation",
+      "type": "file",
+      "file": "Bus Live Location Simulation.md",
+      "x": 9080,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_demo_readme_demo_run",
+      "type": "file",
+      "file": "North Ring Line Demo Setup.md",
+      "x": 9280,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_websocket_test_template",
+      "type": "file",
+      "file": "WebSocket Test Page Template.md",
+      "x": 9480,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g25",
+      "type": "group",
+      "label": "Demo Driver Initializer",
+      "x": 10240,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_archive_create_demo_driver_rationale_14",
+      "type": "file",
+      "file": "Create driver with valid API token for bus 123.md",
+      "x": 10260,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_create_demo_driver_create_demo_driver",
+      "type": "file",
+      "file": "create_demo_driver().md",
+      "x": 10460,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g26",
+      "type": "group",
+      "label": "Test Coordinates Generator",
+      "x": 11200,
+      "y": 4300,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_archive_generate_test_data_random_lat_lon",
+      "type": "file",
+      "file": "random_lat_lon().md",
+      "x": 11220,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_generate_test_data_rationale_91",
+      "type": "file",
+      "file": "\u062a\u0648\u0644\u064a\u062f \u0625\u062d\u062f\u0627\u062b\u064a\u0627\u062a \u0639\u0634\u0648\u0627\u0626\u064a\u0629 \u0636\u0645\u0646 \u062d\u062f\u0648\u062f \u0627\u0644\u0644\u0627\u0630\u0642\u064a\u0629.md",
+      "x": 11420,
+      "y": 4380,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g27",
+      "type": "group",
+      "label": "Route Stop Setup Utility",
+      "x": 0,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_archive_setup_line_stops_setup_line_stops",
+      "type": "file",
+      "file": "setup_line_stops().md",
+      "x": 20,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_archive_setup_line_stops_rationale_15",
+      "type": "file",
+      "file": "\u0625\u0639\u062f\u0627\u062f \u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0645\u0648\u0627\u0642\u0641 \u0644\u0643\u0644 \u062e\u0637 \u0645\u0639 \u0627\u0644\u0623\u0648\u0642\u0627\u062a \u0627\u0644\u0645\u062a\u0648\u0642\u0639\u0629.md",
+      "x": 220,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g28",
+      "type": "group",
+      "label": "Migration 0001 Initial Schema",
+      "x": 2500,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0001_initial_py",
+      "type": "file",
+      "file": "0001_initial.py.md",
+      "x": 2520,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0001_initial_migration",
+      "type": "file",
+      "file": "Migration.md",
+      "x": 2720,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g29",
+      "type": "group",
+      "label": "Migration 0005 Complaint Table",
+      "x": 4340,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0005_complaint_py",
+      "type": "file",
+      "file": "0005_complaint.py.md",
+      "x": 4360,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0005_complaint_migration",
+      "type": "file",
+      "file": "Migration_4.md",
+      "x": 4560,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g30",
+      "type": "group",
+      "label": "Migration 0008 BusStop Location",
+      "x": 5520,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0008_alter_busstop_location_py",
+      "type": "file",
+      "file": "0008_alter_busstop_location.py.md",
+      "x": 5540,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0008_alter_busstop_location_migration",
+      "type": "file",
+      "file": "Migration_7.md",
+      "x": 5740,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g31",
+      "type": "group",
+      "label": "Migration 0009 Unique Together Options",
+      "x": 6700,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0009_alter_buslinestop_unique_together_and_more_py",
+      "type": "file",
+      "file": "0009_alter_buslinestop_unique_together_and_more.py.md",
+      "x": 6720,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0009_alter_buslinestop_unique_together_and_more_migration",
+      "type": "file",
+      "file": "Migration_8.md",
+      "x": 6920,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g32",
+      "type": "group",
+      "label": "Driver Key Issuing System",
+      "x": 7880,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_models_driveraccesskey_issue_token",
+      "type": "file",
+      "file": ".issue_token().md",
+      "x": 7900,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_165",
+      "type": "file",
+      "file": "Ensure the driver has a stable API token..md",
+      "x": 8100,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g33",
+      "type": "group",
+      "label": "Driver Last Login Touch System",
+      "x": 9060,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_models_driveraccesskey_touch_login",
+      "type": "file",
+      "file": ".touch_login().md",
+      "x": 9080,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_172",
+      "type": "file",
+      "file": "Update last login timestamp and optionally bindupdate the device ID..md",
+      "x": 9280,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g34",
+      "type": "group",
+      "label": "Django Production Settings",
+      "x": 10240,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bustrackingsystem_settings_rationale_1",
+      "type": "file",
+      "file": "Django settings for BusTrackingSystem project. Production-ready configuration fo.md",
+      "x": 10260,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bustrackingsystem_settings_py",
+      "type": "file",
+      "file": "settings.py.md",
+      "x": 10460,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g35",
+      "type": "group",
+      "label": "WSGI Server Configuration",
+      "x": 11200,
+      "y": 4780,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bustrackingsystem_wsgi_rationale_1",
+      "type": "file",
+      "file": "WSGI config for BusTrackingSystem project.  It exposes the WSGI callable as a mo.md",
+      "x": 11220,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_bustrackingsystem_wsgi_py",
+      "type": "file",
+      "file": "wsgi.py.md",
+      "x": 11420,
+      "y": 4860,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g36",
+      "type": "group",
+      "label": "Migration 0002 Driver Table",
+      "x": 0,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0002_driver_py",
+      "type": "file",
+      "file": "0002_driver.py.md",
+      "x": 20,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0002_driver_migration",
+      "type": "file",
+      "file": "Migration_1.md",
+      "x": 220,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g37",
+      "type": "group",
+      "label": "Migration 0003 Driver License Nullable",
+      "x": 2500,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0003_alter_driver_license_number_py",
+      "type": "file",
+      "file": "0003_alter_driver_license_number.py.md",
+      "x": 2520,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0003_alter_driver_license_number_migration",
+      "type": "file",
+      "file": "Migration_2.md",
+      "x": 2720,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g38",
+      "type": "group",
+      "label": "Migration 0004 BusLineStop Ordering Options",
+      "x": 4340,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0004_alter_buslinestop_options_and_more_py",
+      "type": "file",
+      "file": "0004_alter_buslinestop_options_and_more.py.md",
+      "x": 4360,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0004_alter_buslinestop_options_and_more_migration",
+      "type": "file",
+      "file": "Migration_3.md",
+      "x": 4560,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g39",
+      "type": "group",
+      "label": "Migration 0006 DriverAccessKey Table",
+      "x": 5520,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0006_driveraccesskey_py",
+      "type": "file",
+      "file": "0006_driveraccesskey.py.md",
+      "x": 5540,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0006_driveraccesskey_migration",
+      "type": "file",
+      "file": "Migration_5.md",
+      "x": 5740,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g40",
+      "type": "group",
+      "label": "Migration 0007 DriverAccessKey Expiry Field",
+      "x": 6700,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0007_driveraccesskey_expiry_py",
+      "type": "file",
+      "file": "0007_driveraccesskey_expiry.py.md",
+      "x": 6720,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0007_driveraccesskey_expiry_migration",
+      "type": "file",
+      "file": "Migration_6.md",
+      "x": 6920,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g41",
+      "type": "group",
+      "label": "Migration 0010 Database Indexing Optimization",
+      "x": 7880,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_migrations_0010_alert_bus_trackin_bus_id_499557_idx_and_more_py",
+      "type": "file",
+      "file": "0010_alert_bus_trackin_bus_id_499557_idx_and_more.py.md",
+      "x": 7900,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "n_migrations_0010_alert_bus_trackin_bus_id_499557_idx_and_more_migration",
+      "type": "file",
+      "file": "Migration_9.md",
+      "x": 8100,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g42",
+      "type": "group",
+      "label": "API Active Test Utility",
+      "x": 9060,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_archive_test_api_active_py",
+      "type": "file",
+      "file": "test_api_active.py.md",
+      "x": 9080,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g43",
+      "type": "group",
+      "label": "SQL Connection Check Utility",
+      "x": 10240,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_archive_test_sql_connection_py",
+      "type": "file",
+      "file": "test_sql_connection.py.md",
+      "x": 10260,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g44",
+      "type": "group",
+      "label": "ASGI Async Server Config",
+      "x": 11200,
+      "y": 5260,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bustrackingsystem_asgi_py",
+      "type": "file",
+      "file": "asgi.py.md",
+      "x": 11220,
+      "y": 5340,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g45",
+      "type": "group",
+      "label": "Django URL Routing Config",
+      "x": 0,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bustrackingsystem_urls_py",
+      "type": "file",
+      "file": "urls.py.md",
+      "x": 20,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g46",
+      "type": "group",
+      "label": "Module Package Initializer",
+      "x": 2500,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bustrackingsystem_init_py",
+      "type": "file",
+      "file": "__init__.py.md",
+      "x": 2520,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g47",
+      "type": "group",
+      "label": "Django Admin Extensions",
+      "x": 4340,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_admin_rationale_90",
+      "type": "file",
+      "file": "\u062d\u0630\u0641 \u0627\u0644\u0645\u062d\u0637\u0627\u062a \u0627\u0644\u0645\u062d\u062f\u062f\u0629 \u0645\u0639 \u0643\u0644 \u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062a.md",
+      "x": 4360,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g48",
+      "type": "group",
+      "label": "Django Admin Extensions",
+      "x": 5520,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_admin_rationale_149",
+      "type": "file",
+      "file": "\u0625\u0639\u0627\u062f\u0629 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0631\u0645\u0648\u0632 \u0627\u0644\u0631\u0628\u0627\u0639\u064a\u0629 \u0644\u0644\u0633\u0627\u0626\u0642\u064a\u0646 \u0627\u0644\u0645\u062d\u062f\u062f\u064a\u0646.md",
+      "x": 5540,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g49",
+      "type": "group",
+      "label": "Django Admin Extensions",
+      "x": 6700,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_admin_rationale_202",
+      "type": "file",
+      "file": "\u0625\u0639\u0627\u062f\u0629 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0631\u0645\u0648\u0632 \u0627\u0644\u0631\u0628\u0627\u0639\u064a\u0629 \u0644\u0644\u0633\u0627\u0626\u0642\u064a\u0646 \u0627\u0644\u0645\u062d\u062f\u062f\u064a\u0646_1.md",
+      "x": 6720,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g50",
+      "type": "group",
+      "label": "System Component 50",
+      "x": 7880,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_148",
+      "type": "file",
+      "file": "\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0635\u062d\u0629 \u0627\u0644\u0640 token (Token-based authentication)..md",
+      "x": 7900,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g51",
+      "type": "group",
+      "label": "System Component 51",
+      "x": 9060,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_consumers_rationale_159",
+      "type": "file",
+      "file": "\u0627\u0644\u062d\u0635\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0645\u0646 \u0627\u0644\u0640 token..md",
+      "x": 9080,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g52",
+      "type": "group",
+      "label": "System Component 52",
+      "x": 10240,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_models_rationale_132",
+      "type": "file",
+      "file": "Generate a driver access code once; keep it stable afterwards..md",
+      "x": 10260,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g53",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 11200,
+      "y": 5740,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1003",
+      "type": "file",
+      "file": "Update all stops for a bus line - replaces existing stops with new ordered list..md",
+      "x": 11220,
+      "y": 5820,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g54",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 0,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1066",
+      "type": "file",
+      "file": "Returns ordered stops for the route including ETA for a specific bus passed via.md",
+      "x": 20,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g55",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 2500,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1220",
+      "type": "file",
+      "file": "\u0625\u0631\u062c\u0627\u0639 \u0627\u0644\u0628\u0627\u0635\u0627\u062a \u0627\u0644\u0646\u0634\u0637\u0629 \u0641\u0642\u0637 - \u0627\u0644\u062a\u064a \u0623\u0631\u0633\u0644 \u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0633\u0627\u0626\u0642 \u0645\u0648\u0642\u0639\u0647\u0627 \u062e\u0644\u0627\u0644 \u0622\u062e\u0631 5 \u062f\u0642\u0627\u0626\u0642.md",
+      "x": 2520,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g56",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 4340,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1575",
+      "type": "file",
+      "file": "Returns ETA information for the bus to its next and subsequent stops on the assi.md",
+      "x": 4360,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g57",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 5520,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1777",
+      "type": "file",
+      "file": "\u0625\u0639\u0627\u062f\u0629 \u062a\u0648\u0644\u064a\u062f \u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u0631\u0628\u0627\u0639\u064a \u0644\u0644\u0633\u0627\u0626\u0642.         \u064a\u064f\u0644\u063a\u064a \u0627\u0644\u0631\u0645\u0632 \u0627\u0644\u0642\u062f\u064a\u0645 \u0648\u064a\u064f\u0646\u0634\u0626 \u0631\u0645\u0632\u0627\u064b \u062c\u062f\u064a\u062f\u0627\u064b.md",
+      "x": 5540,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g58",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 6700,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1894",
+      "type": "file",
+      "file": "\u0627\u0644\u062d\u0635\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0634\u0643\u0627\u0648\u064a \u0627\u0644\u0645\u0639\u0644\u0642\u0629 \u0641\u0642\u0637         Get only pending complaints.md",
+      "x": 6720,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g59",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 7880,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "6"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1904",
+      "type": "file",
+      "file": "\u062a\u062d\u062f\u064a\u062f \u0627\u0644\u0634\u0643\u0648\u0649 \u0643\u0645\u062d\u0644\u0648\u0644\u0629         Mark complaint as resolved.md",
+      "x": 7900,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g60",
+      "type": "group",
+      "label": "Views Extension Logic",
+      "x": 9060,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "1"
+    },
+    {
+      "id": "n_bus_tracking_views_rationale_1917",
+      "type": "file",
+      "file": "\u0631\u0641\u0636 \u0627\u0644\u0634\u0643\u0648\u0649         Reject the complaint.md",
+      "x": 9080,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g61",
+      "type": "group",
+      "label": "Module Package Initializer",
+      "x": 10240,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "2"
+    },
+    {
+      "id": "n_bus_tracking_management_init_py",
+      "type": "file",
+      "file": "__init__.py_2.md",
+      "x": 10260,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g62",
+      "type": "group",
+      "label": "Module Package Initializer",
+      "x": 11200,
+      "y": 6220,
+      "width": 600,
+      "height": 400,
+      "color": "3"
+    },
+    {
+      "id": "n_bus_tracking_management_commands_init_py",
+      "type": "file",
+      "file": "__init__.py_3.md",
+      "x": 11220,
+      "y": 6300,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g63",
+      "type": "group",
+      "label": "Module Package Initializer",
+      "x": 0,
+      "y": 6700,
+      "width": 600,
+      "height": 400,
+      "color": "4"
+    },
+    {
+      "id": "n_bus_tracking_migrations_init_py",
+      "type": "file",
+      "file": "__init__.py_4.md",
+      "x": 20,
+      "y": 6780,
+      "width": 180,
+      "height": 60
+    },
+    {
+      "id": "g64",
+      "type": "group",
+      "label": "System Component 64",
+      "x": 2500,
+      "y": 6700,
+      "width": 600,
+      "height": 400,
+      "color": "5"
+    },
+    {
+      "id": "n_login_template",
+      "type": "file",
+      "file": "Admin Login Page Template.md",
+      "x": 2520,
+      "y": 6780,
+      "width": 180,
+      "height": 60
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_manage_py_buses_back_end_main_manage_main",
+      "fromNode": "n_manage_py",
+      "toNode": "n_buses_back_end_main_manage_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_buses_back_end_main_manage_main_buses_back_end_main_manage_rationale_8",
+      "fromNode": "n_buses_back_end_main_manage_main",
+      "toNode": "n_buses_back_end_main_manage_rationale_8",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_activate_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_activate_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_activate_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_activate_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_activate_buses_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_activate_buses_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_activate_buses_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_activate_buses_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_drivers_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_add_drivers_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_drivers_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_add_drivers_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_lattakia_buses_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_add_lattakia_buses_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_lattakia_buses_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_add_lattakia_buses_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_lattakia_buses_py_bus_tracking_models_location",
+      "fromNode": "n_archive_add_lattakia_buses_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_sample_data_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_add_sample_data_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_sample_data_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_add_sample_data_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_sample_data_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_add_sample_data_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_sample_data_py_bus_tracking_models_location",
+      "fromNode": "n_archive_add_sample_data_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_sample_data_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_add_sample_data_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_archive_add_simple_data_rationale_1",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_archive_add_simple_data_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_location",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_add_simple_data_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_add_simple_data_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_check_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_check_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_check_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_database_py_archive_check_database_rationale_1",
+      "fromNode": "n_archive_check_database_py",
+      "toNode": "n_archive_check_database_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_database_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_check_database_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_database_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_check_database_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_database_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_check_database_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_database_py_bus_tracking_models_location",
+      "fromNode": "n_archive_check_database_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_drivers_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_check_drivers_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_check_drivers_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_check_drivers_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_py_archive_create_demo_driver_create_demo_driver",
+      "fromNode": "n_archive_create_demo_driver_py",
+      "toNode": "n_archive_create_demo_driver_create_demo_driver",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_py_archive_create_demo_driver_rationale_1",
+      "fromNode": "n_archive_create_demo_driver_py",
+      "toNode": "n_archive_create_demo_driver_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_create_demo_driver_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_create_demo_driver_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_create_demo_driver_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_create_demo_driver_create_demo_driver_archive_create_demo_driver_rationale_14",
+      "fromNode": "n_archive_create_demo_driver_create_demo_driver",
+      "toNode": "n_archive_create_demo_driver_rationale_14",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_bus_has_field",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_bus_has_field",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_get_line_stops",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_get_line_stops",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_find_first_line_with_stops",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_find_first_line_with_stops",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_get_or_create_demo_bus",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_get_or_create_demo_bus",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_calculate_distance",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_calculate_distance",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_interpolate_position",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_interpolate_position",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_get_driver_token",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_get_driver_token",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_build_api_url",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_build_api_url",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_update_bus_location",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_update_bus_location",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_run_demo",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_run_demo",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_archive_demo_bus_movement_rationale_1",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_archive_demo_bus_movement_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_bus_tracking_models_location",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_demo_bus_movement_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_bus_has_field_archive_demo_bus_movement_get_or_create_demo_bus",
+      "fromNode": "n_archive_demo_bus_movement_bus_has_field",
+      "toNode": "n_archive_demo_bus_movement_get_or_create_demo_bus",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_line_stops_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_get_line_stops",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_line_stops_archive_demo_bus_movement_rationale_26",
+      "fromNode": "n_archive_demo_bus_movement_get_line_stops",
+      "toNode": "n_archive_demo_bus_movement_rationale_26",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_find_first_line_with_stops_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_find_first_line_with_stops",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_or_create_demo_bus_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_get_or_create_demo_bus",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_or_create_demo_bus_archive_demo_bus_movement_rationale_93",
+      "fromNode": "n_archive_demo_bus_movement_get_or_create_demo_bus",
+      "toNode": "n_archive_demo_bus_movement_rationale_93",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_calculate_distance_archive_demo_bus_movement_run_demo",
+      "fromNode": "n_archive_demo_bus_movement_calculate_distance",
+      "toNode": "n_archive_demo_bus_movement_run_demo",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_calculate_distance_archive_demo_bus_movement_rationale_127",
+      "fromNode": "n_archive_demo_bus_movement_calculate_distance",
+      "toNode": "n_archive_demo_bus_movement_rationale_127",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_interpolate_position_archive_demo_bus_movement_run_demo",
+      "fromNode": "n_archive_demo_bus_movement_interpolate_position",
+      "toNode": "n_archive_demo_bus_movement_run_demo",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_interpolate_position_archive_demo_bus_movement_rationale_141",
+      "fromNode": "n_archive_demo_bus_movement_interpolate_position",
+      "toNode": "n_archive_demo_bus_movement_rationale_141",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_driver_token_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_get_driver_token",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_get_driver_token_archive_demo_bus_movement_rationale_148",
+      "fromNode": "n_archive_demo_bus_movement_get_driver_token",
+      "toNode": "n_archive_demo_bus_movement_rationale_148",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_build_api_url_archive_demo_bus_movement_update_bus_location",
+      "fromNode": "n_archive_demo_bus_movement_build_api_url",
+      "toNode": "n_archive_demo_bus_movement_update_bus_location",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_update_bus_location_archive_demo_bus_movement_run_demo",
+      "fromNode": "n_archive_demo_bus_movement_update_bus_location",
+      "toNode": "n_archive_demo_bus_movement_run_demo",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_update_bus_location_archive_demo_bus_movement_rationale_171",
+      "fromNode": "n_archive_demo_bus_movement_update_bus_location",
+      "toNode": "n_archive_demo_bus_movement_rationale_171",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_run_demo_archive_demo_bus_movement_main",
+      "fromNode": "n_archive_demo_bus_movement_run_demo",
+      "toNode": "n_archive_demo_bus_movement_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_bus_movement_run_demo_archive_demo_bus_movement_rationale_208",
+      "fromNode": "n_archive_demo_bus_movement_run_demo",
+      "toNode": "n_archive_demo_bus_movement_rationale_208",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_build_api_url",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_build_api_url",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_find_line_with_stops",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_find_line_with_stops",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_extract_stop_coords",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_extract_stop_coords",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_get_or_create_bus",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_get_or_create_bus",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_ensure_driver_token",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_ensure_driver_token",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_interpolate",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_interpolate",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_update_bus_location",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_update_bus_location",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_run_route",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_run_route",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_main",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_archive_demo_route_test_rationale_1",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_archive_demo_route_test_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_location",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_demo_route_test_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_build_api_url_archive_demo_route_test_update_bus_location",
+      "fromNode": "n_archive_demo_route_test_build_api_url",
+      "toNode": "n_archive_demo_route_test_update_bus_location",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_find_line_with_stops_archive_demo_route_test_extract_stop_coords",
+      "fromNode": "n_archive_demo_route_test_find_line_with_stops",
+      "toNode": "n_archive_demo_route_test_extract_stop_coords",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_find_line_with_stops_archive_demo_route_test_main",
+      "fromNode": "n_archive_demo_route_test_find_line_with_stops",
+      "toNode": "n_archive_demo_route_test_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_get_or_create_bus_archive_demo_route_test_main",
+      "fromNode": "n_archive_demo_route_test_get_or_create_bus",
+      "toNode": "n_archive_demo_route_test_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_ensure_driver_token_archive_demo_route_test_main",
+      "fromNode": "n_archive_demo_route_test_ensure_driver_token",
+      "toNode": "n_archive_demo_route_test_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_interpolate_archive_demo_route_test_run_route",
+      "fromNode": "n_archive_demo_route_test_interpolate",
+      "toNode": "n_archive_demo_route_test_run_route",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_update_bus_location_archive_demo_route_test_run_route",
+      "fromNode": "n_archive_demo_route_test_update_bus_location",
+      "toNode": "n_archive_demo_route_test_run_route",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_demo_route_test_run_route_archive_demo_route_test_main",
+      "fromNode": "n_archive_demo_route_test_run_route",
+      "toNode": "n_archive_demo_route_test_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_archive_generate_logs_main",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_archive_generate_logs_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_bus_tracking_models_buslocationlog",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_bus_tracking_models_buslocationlog",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_py_bus_tracking_models_location",
+      "fromNode": "n_archive_generate_logs_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_logs_main_bus_tracking_models_buslocationlog",
+      "fromNode": "n_archive_generate_logs_main",
+      "toNode": "n_bus_tracking_models_buslocationlog",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_clamp",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_clamp",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_allocate_buses_per_line",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_allocate_buses_per_line",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_main",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_archive_generate_realistic_700_active_dataset_rationale_1",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_buslocationlog",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_buslocationlog",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_py_bus_tracking_models_location",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_clamp_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_clamp",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_clamp_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_clamp",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_jitter_coordinates_archive_generate_realistic_700_active_dataset_main",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_jitter_coordinates_archive_generate_realistic_700_active_dataset_rationale_150",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_jitter_coordinates",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_rationale_150",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_projection_t_and_distance_archive_generate_realistic_700_active_dataset_main",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_projection_t_and_distance_archive_generate_realistic_700_active_dataset_rationale_165",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_projection_t_and_distance",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_rationale_165",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_allocate_buses_per_line_archive_generate_realistic_700_active_dataset_main",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_allocate_buses_per_line",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_realistic_700_active_dataset_allocate_buses_per_line_archive_generate_realistic_700_active_dataset_rationale_184",
+      "fromNode": "n_archive_generate_realistic_700_active_dataset_allocate_buses_per_line",
+      "toNode": "n_archive_generate_realistic_700_active_dataset_rationale_184",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_archive_generate_test_data_random_lat_lon",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_archive_generate_test_data_random_lat_lon",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_archive_generate_test_data_rationale_1",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_archive_generate_test_data_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_location",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_generate_test_data_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_generate_test_data_random_lat_lon_archive_generate_test_data_rationale_91",
+      "fromNode": "n_archive_generate_test_data_random_lat_lon",
+      "toNode": "n_archive_generate_test_data_rationale_91",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_listen_websocket_py_archive_listen_websocket_listen_to_bus_updates",
+      "fromNode": "n_archive_listen_websocket_py",
+      "toNode": "n_archive_listen_websocket_listen_to_bus_updates",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_listen_websocket_py_archive_listen_websocket_rationale_1",
+      "fromNode": "n_archive_listen_websocket_py",
+      "toNode": "n_archive_listen_websocket_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_listen_websocket_listen_to_bus_updates_archive_listen_websocket_rationale_13",
+      "fromNode": "n_archive_listen_websocket_listen_to_bus_updates",
+      "toNode": "n_archive_listen_websocket_rationale_13",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_monitor_websocket_py_archive_monitor_websocket_listen_to_websocket",
+      "fromNode": "n_archive_monitor_websocket_py",
+      "toNode": "n_archive_monitor_websocket_listen_to_websocket",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_monitor_websocket_py_archive_monitor_websocket_rationale_1",
+      "fromNode": "n_archive_monitor_websocket_py",
+      "toNode": "n_archive_monitor_websocket_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_archive_populate_database_create_sample_data",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_archive_populate_database_create_sample_data",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_archive_populate_database_rationale_1",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_archive_populate_database_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_bus_tracking_models_location",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_populate_database_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_populate_database_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_location",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_all_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_setup_all_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_py_archive_setup_line_stops_setup_line_stops",
+      "fromNode": "n_archive_setup_line_stops_py",
+      "toNode": "n_archive_setup_line_stops_setup_line_stops",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_py_archive_setup_line_stops_rationale_1",
+      "fromNode": "n_archive_setup_line_stops_py",
+      "toNode": "n_archive_setup_line_stops_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_setup_line_stops_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_setup_line_stops_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_setup_line_stops_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_line_stops_setup_line_stops_archive_setup_line_stops_rationale_15",
+      "fromNode": "n_archive_setup_line_stops_setup_line_stops",
+      "toNode": "n_archive_setup_line_stops_rationale_15",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_busline",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_busline",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_busstop",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_busstop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_location",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_location",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_buslinestop",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_buslinestop",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_realistic_py_bus_tracking_models_buslocationlog",
+      "fromNode": "n_archive_setup_realistic_py",
+      "toNode": "n_bus_tracking_models_buslocationlog",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_test2_bus1234_py_archive_setup_test2_bus1234_rationale_1",
+      "fromNode": "n_archive_setup_test2_bus1234_py",
+      "toNode": "n_archive_setup_test2_bus1234_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_test2_bus1234_py_bus_tracking_models_driver",
+      "fromNode": "n_archive_setup_test2_bus1234_py",
+      "toNode": "n_bus_tracking_models_driver",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_test2_bus1234_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_setup_test2_bus1234_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_setup_test2_bus1234_py_bus_tracking_models_driveraccesskey",
+      "fromNode": "n_archive_setup_test2_bus1234_py",
+      "toNode": "n_bus_tracking_models_driveraccesskey",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_show_bus_ids_py_bus_tracking_models_bus",
+      "fromNode": "n_archive_show_bus_ids_py",
+      "toNode": "n_bus_tracking_models_bus",
+      "label": "imports [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_test_pyodbc_drivers",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_test_pyodbc_drivers",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_test_settings",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_test_settings",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_test_connection",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_test_connection",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_test_database_exists",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_test_database_exists",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_main",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_main",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_py_archive_test_sql_connection_enhanced_rationale_1",
+      "fromNode": "n_archive_test_sql_connection_enhanced_py",
+      "toNode": "n_archive_test_sql_connection_enhanced_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_pyodbc_drivers_archive_test_sql_connection_enhanced_main",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_pyodbc_drivers",
+      "toNode": "n_archive_test_sql_connection_enhanced_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_pyodbc_drivers_archive_test_sql_connection_enhanced_rationale_34",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_pyodbc_drivers",
+      "toNode": "n_archive_test_sql_connection_enhanced_rationale_34",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_settings_archive_test_sql_connection_enhanced_main",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_settings",
+      "toNode": "n_archive_test_sql_connection_enhanced_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_settings_archive_test_sql_connection_enhanced_rationale_53",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_settings",
+      "toNode": "n_archive_test_sql_connection_enhanced_rationale_53",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_connection_archive_test_sql_connection_enhanced_main",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_connection",
+      "toNode": "n_archive_test_sql_connection_enhanced_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_connection_archive_test_sql_connection_enhanced_rationale_76",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_connection",
+      "toNode": "n_archive_test_sql_connection_enhanced_rationale_76",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_database_exists_archive_test_sql_connection_enhanced_main",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_database_exists",
+      "toNode": "n_archive_test_sql_connection_enhanced_main",
+      "label": "calls [EXTRACTED]"
+    },
+    {
+      "id": "e_archive_test_sql_connection_enhanced_test_database_exists_archive_test_sql_connection_enhanced_rationale_120",
+      "fromNode": "n_archive_test_sql_connection_enhanced_test_database_exists",
+      "toNode": "n_archive_test_sql_connection_enhanced_rationale_120",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_bustrackingsystem_settings_py_bustrackingsystem_settings_rationale_1",
+      "fromNode": "n_bustrackingsystem_settings_py",
+      "toNode": "n_bustrackingsystem_settings_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_bustrackingsystem_wsgi_py_bustrackingsystem_wsgi_rationale_1",
+      "fromNode": "n_bustrackingsystem_wsgi_py",
+      "toNode": "n_bustrackingsystem_wsgi_rationale_1",
+      "label": "rationale_for [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_models_py",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_models_py",
+      "label": "imports_from [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_buslinestopinline",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_buslinestopinline",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_driveraccesskeyinline",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_driveraccesskeyinline",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_buslineadmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_buslineadmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_buslinestopadmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_buslinestopadmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_busstopadmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_busstopadmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_delete_selected_stops",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_delete_selected_stops",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_busadmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_busadmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_driveradmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_driveradmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_regenerate_driver_codes",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_regenerate_driver_codes",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_driveraccesskeyadmin",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_driveraccesskeyadmin",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_reset_device_binding",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_reset_device_binding",
+      "label": "contains [EXTRACTED]"
+    },
+    {
+      "id": "e_bus_tracking_admin_py_bus_tracking_admin_regenerate_access_codes",
+      "fromNode": "n_bus_tracking_admin_py",
+      "toNode": "n_bus_tracking_admin_regenerate_access_codes",
+      "label": "contains [EXTRACTED]"
+    }
+  ]
+}

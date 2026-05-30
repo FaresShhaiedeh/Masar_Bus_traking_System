@@ -256,16 +256,20 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+    # Views that need public access declare AllowAny explicitly via get_permissions().
+    # This default ensures unconfigured endpoints are protected by default.
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny',  # Allow public access for testing
+        'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle'
+        'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '1000/minute',
-        'user': '5000/minute'
+        'anon': '300/minute',          # anonymous / passenger app reads
+        'user': '5000/minute',         # general authenticated users
+        'driver_location': '120/min',  # driver GPS upload (app sends every 30s)
+        'public_read': '600/minute',   # public read-only endpoints
     }
 }
 

@@ -246,9 +246,12 @@ WebSocket CONNECT /ws/bus-locations/ [10.0.2.2:xxxxx]
 - ✅ `user_app-main/lib/config/app_config.dart` (UPDATED)
 
 ### Documentation
-- ✅ `COMPLETE_SETUP_GUIDE.md` (NEW) - Detailed step-by-step guide
-- ✅ `TROUBLESHOOTING.md` (NEW) - Solutions to common problems
-- ✅ `START_HERE.md` (THIS FILE) - Quick reference
+- ✅ [COMPLETE_SETUP_GUIDE.md](file:///D:/edit26.12.2025-main/COMPLETE_SETUP_GUIDE.md) - Detailed step-by-step guide
+- ✅ [TROUBLESHOOTING.md](file:///D:/edit26.12.2025-main/TROUBLESHOOTING.md) - Solutions to common problems
+- ✅ [ROADMAP_AND_TODO.md](file:///D:/edit26.12.2025-main/ROADMAP_AND_TODO.md) (NEW) - Master planning board & task checklist
+- ✅ [API_REFERENCE.md](file:///D:/edit26.12.2025-main/API_REFERENCE.md) (NEW) - DRF REST & WebSocket endpoints reference
+- ✅ [SYSTEM_ARCHITECTURE.md](file:///D:/edit26.12.2025-main/SYSTEM_ARCHITECTURE.md) (NEW) - Topology diagram and data flow pathways
+- ✅ [START_HERE.md](file:///D:/edit26.12.2025-main/START_HERE.md) (THIS FILE) - Quick reference
 
 ---
 

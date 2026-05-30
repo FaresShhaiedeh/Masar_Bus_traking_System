@@ -23,6 +23,38 @@ function getCookie(name) {
 console.log('🚀 Dashboard.js loaded successfully!');
 console.log('📦 Leaflet available?', typeof L !== 'undefined');
 
+const DASHBOARD_LIMITS = {
+    busTable: 120,
+    mapBuses: 220,
+    mapStops: 350,
+    alerts: 20,
+};
+
+const DASHBOARD_INTERVALS_MS = {
+    busStatus: 15000,
+    alerts: 20000,
+    metrics: 30000,
+    mapFallback: 6000,
+};
+
+const requestLocks = {
+    metrics: false,
+    busStatus: false,
+    alerts: false,
+    busLocations: false,
+    busStops: false,
+};
+
+let mapRefreshTimer = null;
+let dashboardRefreshStarted = false;
+let lastWSRefreshTs = 0;
+
+function toArray(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && Array.isArray(payload.results)) return payload.results;
+    return [];
+}
+
 // Global refresh function
 window.refreshDashboard = function() {
     const btn = document.getElementById('refresh-btn');
@@ -34,7 +66,7 @@ window.refreshDashboard = function() {
     // Refresh all data
     if (typeof fetchDashboardMetrics === 'function') fetchDashboardMetrics();
     if (typeof fetchBusStatus === 'function') fetchBusStatus();
-    if (typeof fetchActiveAlerts === 'function') fetchActiveAlerts();
+    if (typeof window.fetchActiveAlerts === 'function') window.fetchActiveAlerts();
     if (typeof window.fetchBusLocations === 'function') window.fetchBusLocations();
     
     updateLastUpdateTime();
@@ -94,33 +126,62 @@ function initDashboard() {
         return statusMap[status] || { text: window.i18n.getText('dashboard.status.unknown'), class: 'status-badge status-inactive', icon: '/static/icons/warning.svg' };
     }
 
+    function ensureMapInitialized() {
+        if (window.liveMap) {
+            return;
+        }
+
+        let mapInitAttempts = 0;
+        const maxAttempts = 5;
+
+        function tryInitMap() {
+            mapInitAttempts++;
+            console.log(`Map init attempt ${mapInitAttempts}/${maxAttempts}`);
+            console.log('Leaflet available?', typeof L !== 'undefined');
+            console.log('Map container exists?', document.getElementById('live-tracking-map') !== null);
+
+            if (typeof L !== 'undefined' && document.getElementById('live-tracking-map')) {
+                console.log('✅ All requirements met, initializing map...');
+                initLiveTrackingMap();
+            } else if (mapInitAttempts < maxAttempts) {
+                console.log('⏳ Waiting... retrying in 1 second');
+                setTimeout(tryInitMap, 1000);
+            } else {
+                console.error('❌ Failed to initialize map after', maxAttempts, 'attempts');
+                const loadingDiv = document.getElementById('map-loading');
+                if (loadingDiv) {
+                    loadingDiv.innerHTML = `
+                        <div class="text-center">
+                            <p class="text-red-500 font-bold mb-2">خطأ: لم يتم تحميل مكتبة الخرائط</p>
+                            <p class="text-sm text-gray-600 mb-4">
+                                ${typeof L === 'undefined' ? 'Leaflet library not loaded' : 'Map container not found'}
+                            </p>
+                            <button onclick="location.reload()"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                إعادة المحاولة
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        setTimeout(tryInitMap, 500);
+    }
+
     // جلب وعرض مقاييس لوحة التحكم الرئيسية
     window.fetchDashboardMetrics = async function() {
-        if (!metricsContent) return;
+        if (!metricsContent || requestLocks.metrics) return;
+        requestLocks.metrics = true;
         try {
-            const [busesRes, routesRes, stopsRes, alertsRes] = await Promise.all([
-                fetch('/api/buses/'),
-                fetch('/api/bus-lines/'),
-                fetch('/api/bus-stops/'),
-                fetch('/api/alerts/')
-            ]);
+            const response = await fetch('/api/dashboard-metrics/');
+            const metrics = await response.json();
 
-            const buses = await busesRes.json();
-            const routes = await routesRes.json();
-            const stops = await stopsRes.json();
-            const alerts = await alertsRes.json();
-
-            const busesArray = Array.isArray(buses) ? buses : (buses.results || []);
-            const routesArray = Array.isArray(routes) ? routes : (routes.results || []);
-            const stopsArray = Array.isArray(stops) ? stops : (stops.results || []);
-            const alertsArray = Array.isArray(alerts) ? alerts : (alerts.results || []);
-            
-            const totalBuses = busesArray.length;
-            const totalRoutes = routesArray.length;
-            const totalStops = stopsArray.length;
-            // الحافلات النشطة = التي لديها is_active = true (بناءً على آخر تحديث موقع خلال 5 دقائق)
-            const activeBuses = busesArray.filter(b => b.is_active === true).length;
-            const activeAlerts = alertsArray.filter(a => !a.is_resolved).length;
+            const totalBuses = metrics.total_buses || 0;
+            const activeBuses = metrics.active_buses || 0;
+            const totalRoutes = metrics.total_routes || 0;
+            const totalStops = metrics.total_stops || 0;
+            const activeAlerts = metrics.active_alerts || 0;
 
             metricsContent.innerHTML = `
                 <div class="bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 card-hover">
@@ -175,34 +236,31 @@ function initDashboard() {
         } catch (error) {
             console.error('Failed to fetch dashboard metrics:', error);
             metricsContent.innerHTML = `<p class="text-center text-red-500">${window.i18n.getText('dashboard.errors.loadData')}</p>`;
+        } finally {
+            requestLocks.metrics = false;
         }
     }
 
     // جلب وعرض حالة الحافلات الحالية - بيانات حقيقية
     window.fetchBusStatus = async function() {
-        if (!busStatusTableBody) return;
+        if (!busStatusTableBody || requestLocks.busStatus) return;
+        requestLocks.busStatus = true;
         try {
-            const response = await fetch('/api/buses/');
+            const response = await fetch(`/api/buses/?limit=${DASHBOARD_LIMITS.busTable}`);
             const data = await response.json();
-            const buses = Array.isArray(data) ? data : data.results;
-            
-            if (buses && buses.length > 0) {
-                busStatusTableBody.innerHTML = '';
-                buses.forEach(bus => {
-                    const routeName = bus.bus_line_name || (bus.bus_line ? bus.bus_line.route_name : null) || window.i18n.getText('dashboard.table.notSpecified');
-                    // استخدام is_active الحقيقي من السيرفر
+            const buses = toArray(data);
+
+            if (buses.length > 0) {
+                const lang = localStorage.getItem('language') || 'ar';
+                const speedUnit = lang === 'ar' ? 'كم/س' : 'km/h';
+                const rowsHtml = buses.map((bus) => {
+                    const routeName = (bus.bus_line ? bus.bus_line.route_name : null) || window.i18n.getText('dashboard.table.notSpecified');
                     const isActive = bus.is_active === true;
-                    // تحديد الحالة بناءً على is_active
-                    const statusKey = isActive ? 'active' : 'inactive';
-                    const status = getStatusBadge(statusKey);
-                    // آخر تحديث من last_update أو updated_at
-                    const lastUpdate = bus.last_update ? formatTime(bus.last_update) : (bus.updated_at ? formatTime(bus.updated_at) : window.i18n.getText('dashboard.table.notUpdated'));
-                    const lang = localStorage.getItem('language') || 'ar';
-                    const speedUnit = lang === 'ar' ? 'كم/س' : 'km/h';
-                    // السرعة الحقيقية من السيرفر أو 0 إذا غير نشط
+                    const status = getStatusBadge(isActive ? 'active' : 'inactive');
+                    const lastUpdate = bus.last_update ? formatTime(bus.last_update) : window.i18n.getText('dashboard.table.notUpdated');
                     const speed = isActive && bus.current_speed ? `${Math.round(bus.current_speed)} ${speedUnit}` : `0 ${speedUnit}`;
-                    
-                    const row = `
+
+                    return `
                         <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-smooth">
                             <td class="px-6 py-4 text-right text-sm font-medium text-gray-900 dark:text-white">${bus.bus_id || t('common.na', 'N/A')}</td>
                             <td class="px-6 py-4 text-right text-sm text-gray-700 dark:text-gray-300 font-mono">${bus.license_plate || t('common.na', 'N/A')}</td>
@@ -217,14 +275,17 @@ function initDashboard() {
                             <td class="px-6 py-4 text-right text-sm text-gray-500 dark:text-gray-400">${lastUpdate}</td>
                         </tr>
                     `;
-                    busStatusTableBody.innerHTML += row;
-                });
+                }).join('');
+
+                busStatusTableBody.innerHTML = rowsHtml;
             } else {
                 busStatusTableBody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">${window.i18n.getText('dashboard.table.noBuses')}</td></tr>`;
             }
         } catch (error) {
             console.error('Failed to fetch bus status:', error);
             busStatusTableBody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-red-500">${window.i18n.getText('dashboard.errors.loadBuses')}</td></tr>`;
+        } finally {
+            requestLocks.busStatus = false;
         }
     }
 
@@ -246,7 +307,7 @@ function initDashboard() {
 
                 // If no alerts remain, refresh to show empty state
                 if (!alertsContainer.querySelector('.alert-card')) {
-                    fetchActiveAlerts();
+                    window.fetchActiveAlerts();
                 }
 
                 if (typeof fetchDashboardMetrics === 'function') {
@@ -260,23 +321,21 @@ function initDashboard() {
         }
     }
 
-    async function fetchActiveAlerts() {
-        if (!alertsContainer) return;
+    window.fetchActiveAlerts = async function() {
+        if (!alertsContainer || requestLocks.alerts) return;
+        requestLocks.alerts = true;
         try {
-            const response = await fetch('/api/alerts/');
+            const response = await fetch(`/api/alerts/?active_only=1&compact=1&limit=${DASHBOARD_LIMITS.alerts}`);
             const data = await response.json();
-            const alerts = Array.isArray(data) ? data : data.results;
-
-            alertsContainer.innerHTML = ''; 
-            const activeAlerts = alerts.filter(alert => !alert.is_resolved);
+            const activeAlerts = toArray(data);
 
             if (activeAlerts.length > 0) {
-                activeAlerts.forEach(alert => {
+                alertsContainer.innerHTML = activeAlerts.map((alert) => {
                     const alertId = alert.alert_id || alert.id;
-                    if (!alertId) return; // skip malformed records
+                    if (!alertId) return '';
                     const busIdentifier = alert.bus ? alert.bus.license_plate || alert.bus.bus_id : window.i18n.getText('dashboard.alerts.unknown');
                     const alertType = alert.alert_type === 'OFF_ROUTE' ? window.i18n.getText('dashboard.status.offRoute') : alert.alert_type;
-                    const alertHtml = `
+                    return `
                         <div class="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-lg p-4 flex items-start gap-3 alert-card" data-alert-id="${alertId}">
                             <div class="flex-shrink-0">
                                 <span class="material-symbols-outlined text-red-500 text-2xl">warning</span>
@@ -291,8 +350,7 @@ function initDashboard() {
                             </button>
                         </div>
                     `;
-                    alertsContainer.innerHTML += alertHtml;
-                });
+                }).join('');
             } else {
                 alertsContainer.innerHTML = `
                     <div class="text-center py-8 text-gray-500 dark:text-gray-400">
@@ -304,6 +362,8 @@ function initDashboard() {
         } catch (error) {
             console.error('Failed to fetch alerts:', error);
             alertsContainer.innerHTML = `<p class="text-center text-red-500">${window.i18n.getText('dashboard.errors.loadAlerts')}</p>`;
+        } finally {
+            requestLocks.alerts = false;
         }
     }
 
@@ -318,77 +378,43 @@ function initDashboard() {
         });
     }
 
-    // تحديث البيانات كل 10 ثواني
+    // تحديث البيانات الدورية بدون تداخل طلبات
     function setupAutoRefresh() {
+        if (dashboardRefreshStarted) return;
+        dashboardRefreshStarted = true;
+
         setInterval(() => {
             window.fetchBusStatus();
-            fetchActiveAlerts();
+            window.fetchActiveAlerts();
             updateLastUpdateTime();
-        }, 10000);
-        
-        // Update metrics less frequently (every 30 seconds)
+        }, DASHBOARD_INTERVALS_MS.busStatus);
+
         setInterval(() => {
             window.fetchDashboardMetrics();
-        }, 30000);
+        }, DASHBOARD_INTERVALS_MS.metrics);
     }
 
     // استدعاء جميع الدوال عند تحميل الصفحة
     window.fetchDashboardMetrics();
     window.fetchBusStatus();
-    fetchActiveAlerts();
+    window.fetchActiveAlerts();
     setupAutoRefresh();
     updateLastUpdateTime();
+    ensureMapInitialized();
     
     // Listen for language changes and refresh content
     window.addEventListener('languageChanged', function() {
         window.fetchDashboardMetrics();
         window.fetchBusStatus();
-        fetchActiveAlerts();
-        
-        // Initialize map with retry mechanism
-        let mapInitAttempts = 0;
-        const maxAttempts = 5;
-        
-        function tryInitMap() {
-            mapInitAttempts++;
-            console.log(`Map init attempt ${mapInitAttempts}/${maxAttempts}`);
-            console.log('Leaflet available?', typeof L !== 'undefined');
-            console.log('Map container exists?', document.getElementById('live-tracking-map') !== null);
-            
-            if (typeof L !== 'undefined' && document.getElementById('live-tracking-map')) {
-                console.log('✅ All requirements met, initializing map...');
-                initLiveTrackingMap();
-            } else if (mapInitAttempts < maxAttempts) {
-                console.log(`⏳ Waiting... retrying in 1 second`);
-                setTimeout(tryInitMap, 1000);
-            } else {
-                console.error('❌ Failed to initialize map after', maxAttempts, 'attempts');
-                const loadingDiv = document.getElementById('map-loading');
-                if (loadingDiv) {
-                    loadingDiv.innerHTML = `
-                        <div class="text-center">
-                            <p class="text-red-500 font-bold mb-2">خطأ: لم يتم تحميل مكتبة الخرائط</p>
-                            <p class="text-sm text-gray-600 mb-4">
-                                ${typeof L === 'undefined' ? 'Leaflet library not loaded' : 'Map container not found'}
-                            </p>
-                            <button onclick="location.reload()" 
-                                    class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                                إعادة المحاولة
-                            </button>
-                        </div>
-                    `;
-                }
-            }
-        }
-        
-        // Start trying after a short delay
-        setTimeout(tryInitMap, 1000);
+        window.fetchActiveAlerts();
+        ensureMapInitialized();
     });
 }
 
 // Initialize Live Tracking Map
-window.liveMap = null;
-let busMarkers = {};
+window.liveMap = window.liveMap || null;
+let busMarkers = window.busMarkers || {};
+window.busMarkers = busMarkers;
 let wsConnection = null;
 
 // Animate marker movement smoothly
@@ -442,6 +468,21 @@ function initLiveTrackingMap() {
         }
         return;
     }
+
+    // Guard against duplicate initialization when templates/scripts are re-rendered.
+    if (window.liveMap) {
+        if (loadingDiv) {
+            loadingDiv.style.display = 'none';
+        }
+        window.liveMap.invalidateSize();
+        window.fetchBusLocations();
+        window.fetchBusStops();
+        setupWebSocket();
+        if (!mapRefreshTimer) {
+            mapRefreshTimer = setInterval(window.fetchBusLocations, DASHBOARD_INTERVALS_MS.mapFallback);
+        }
+        return;
+    }
     
     console.log('✅ Leaflet loaded, version:', L.version);
 
@@ -481,8 +522,9 @@ function initLiveTrackingMap() {
         window.fetchBusLocations();
         window.fetchBusStops(); // Load bus stops once (they're static)
         setupWebSocket();
-        // تحديث كل 3 ثوانٍ للكشف الفوري عن توقف تطبيق السائق
-        setInterval(window.fetchBusLocations, 3000);
+        if (!mapRefreshTimer) {
+            mapRefreshTimer = setInterval(window.fetchBusLocations, DASHBOARD_INTERVALS_MS.mapFallback);
+        }
         
     } catch (err) {
         console.error('❌ MAP ERROR:', err);
@@ -503,55 +545,55 @@ function initLiveTrackingMap() {
 
 // Fetch current bus locations from API
 window.fetchBusLocations = async function() {
+    if (!window.liveMap || requestLocks.busLocations) return;
+    requestLocks.busLocations = true;
     try {
-        console.log('📡 Fetching bus locations...');
-        const response = await fetch('/api/buses/');
+        const response = await fetch(`/api/buses/active/?limit=${DASHBOARD_LIMITS.mapBuses}`);
         const buses = await response.json();
-        console.log('📦 Received buses:', buses);
+        const busesArray = toArray(buses);
         
-        const busesArray = Array.isArray(buses) ? buses : (buses.results || []);
-        console.log(`🚌 Processing ${busesArray.length} buses`);
-        
-        // Count active buses for display
+        const activeMarkerIds = new Set();
         let activeBusCount = 0;
         
         busesArray.forEach(bus => {
-            const busId = bus.bus_id || bus.id;
-            const isActive = bus.is_active === true;
+            const busId = String(bus.bus_id || bus.id || '');
             const hasLocation = bus.current_location && bus.current_location.latitude && bus.current_location.longitude;
 
-            // أبقِ الباص على الخريطة طالما لديه إحداثيات، حتى لو غير نشط؛ فقط غيّر الحالة إلى "خارج الخدمة"
             if (hasLocation) {
-                if (isActive) activeBusCount++;
+                activeMarkerIds.add(busId);
+                activeBusCount++;
                 updateBusMarker(bus);
-            } else {
-                // لا توجد إحداثيات: أزل العلامة
-                if (busMarkers[busId]) {
-                    console.log(`🔴 Bus ${bus.license_plate} has no location - removing from map`);
-                    window.liveMap.removeLayer(busMarkers[busId]);
-                    delete busMarkers[busId];
-                }
+            }
+        });
+
+        // Remove stale markers that are no longer active.
+        Object.keys(busMarkers).forEach((existingId) => {
+            if (!activeMarkerIds.has(String(existingId))) {
+                window.liveMap.removeLayer(busMarkers[existingId]);
+                delete busMarkers[existingId];
             }
         });
         
         console.log(`📊 Active buses on map: ${activeBusCount}`);
     } catch (error) {
         console.error('❌ Error fetching bus locations:', error);
+    } finally {
+        requestLocks.busLocations = false;
     }
 }
 
 // Store for bus stop markers
-window.stopMarkers = {};
+window.stopMarkers = window.stopMarkers || {};
 
 // Fetch and display bus stops on map
 window.fetchBusStops = async function() {
+    if (!window.liveMap || requestLocks.busStops) return;
+    if (Object.keys(window.stopMarkers).length > 0) return;
+    requestLocks.busStops = true;
     try {
-        console.log('📍 Fetching bus stops...');
-        const response = await fetch('/api/bus-stops/');
+        const response = await fetch(`/api/bus-stops/?lite=1&map=1&limit=${DASHBOARD_LIMITS.mapStops}`);
         const stops = await response.json();
-        
-        const stopsArray = Array.isArray(stops) ? stops : (stops.results || []);
-        console.log(`🚏 Processing ${stopsArray.length} stops`);
+        const stopsArray = toArray(stops);
         
         stopsArray.forEach(stop => {
             window.updateStopMarker(stop);
@@ -560,6 +602,8 @@ window.fetchBusStops = async function() {
         console.log(`📍 Total stops on map: ${Object.keys(window.stopMarkers).length}`);
     } catch (error) {
         console.error('❌ Error fetching bus stops:', error);
+    } finally {
+        requestLocks.busStops = false;
     }
 }
 
@@ -760,6 +804,7 @@ window.updateBusMarker = function(bus) {
     });
 
     const busId = bus.bus_id || bus.id;
+    if (!busId) return;
     
     // Get real speed from API
     const speed = bus.current_speed ? Math.round(bus.current_speed) : 0;
@@ -947,6 +992,10 @@ function formatTimeAgo(dateString) {
 
 // Setup WebSocket connection for real-time updates
 function setupWebSocket() {
+    if (wsConnection && (wsConnection.readyState === WebSocket.OPEN || wsConnection.readyState === WebSocket.CONNECTING)) {
+        return;
+    }
+
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/bus-locations/`;
     
@@ -1012,11 +1061,13 @@ function setupWebSocket() {
                     updateBusMarker(data);
                 }
                 
-                // Update metrics and tables periodically (throttled)
-                if (!window.lastWSUpdate || Date.now() - window.lastWSUpdate > 5000) {
-                    if (typeof window.fetchDashboardMetrics === 'function') window.fetchDashboardMetrics();
+                // Refresh slower widgets in a throttled window to avoid re-render storms.
+                if (Date.now() - lastWSRefreshTs > 15000) {
                     if (typeof window.fetchBusStatus === 'function') window.fetchBusStatus();
-                    window.lastWSUpdate = Date.now();
+                    if (typeof window.fetchDashboardMetrics === 'function') window.fetchDashboardMetrics();
+                    if (typeof window.fetchActiveAlerts === 'function') window.fetchActiveAlerts();
+                    if (typeof window.updateLastUpdateTime === 'function') window.updateLastUpdateTime();
+                    lastWSRefreshTs = Date.now();
                 }
             } catch (error) {
                 console.error('❌ Error parsing WebSocket message:', error);
@@ -1032,6 +1083,7 @@ function setupWebSocket() {
         wsConnection.onclose = () => {
             console.log('🔄 WebSocket closed, using API polling');
             setAPIConnectedStatus();
+            wsConnection = null;
             // إعادة المحاولة بعد 10 ثواني
             setTimeout(setupWebSocket, 10000);
         };

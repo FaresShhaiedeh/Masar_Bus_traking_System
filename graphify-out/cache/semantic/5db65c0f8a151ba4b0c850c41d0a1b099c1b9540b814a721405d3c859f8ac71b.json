@@ -1,0 +1,1 @@
+{"nodes": [{"id": "n8n_gemini_ai", "label": "Google Gemini AI Node", "file_type": "concept", "source_file": "GEMINI_FREE_API_GUIDE.md"}], "edges": [{"source": "n8n_ai_integration", "target": "n8n_gemini_ai", "relation": "references", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "GEMINI_FREE_API_GUIDE.md"}], "hyperedges": []}

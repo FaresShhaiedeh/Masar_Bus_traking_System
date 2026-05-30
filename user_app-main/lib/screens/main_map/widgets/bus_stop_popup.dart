@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
@@ -263,6 +265,7 @@ class _BusStopPopupState extends State<BusStopPopup> {
   List<BusArrivalInfo> _upcomingBuses = [];
   List<BusLine> _linesAtThisStop = [];
   bool _isLoading = true;
+  Timer? _etaRefreshTimer; // Timer لتحديث ETA كل 1.5 ثانية
 
   @override
   void initState() {
@@ -271,6 +274,19 @@ class _BusStopPopupState extends State<BusStopPopup> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _calculateArrivalTimesAsync();
     });
+    
+    // بدء timer لتحديث ETA باستمرار (كل 1.5 ثانية)
+    _etaRefreshTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+      if (mounted) {
+        _calculateArrivalTimesAsync();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _etaRefreshTimer?.cancel(); // إيقاف الـ timer عند إغلاق الـ widget
+    super.dispose();
   }
 
   @override

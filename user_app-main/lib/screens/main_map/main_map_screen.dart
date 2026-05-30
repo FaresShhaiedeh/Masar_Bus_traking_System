@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -14,6 +16,7 @@ import '../routes/routes_screen.dart';
 import '../complaints/complaints_screen.dart';
 import '../payment_screen.dart';
 import '../../models/bus.dart';
+import '../../models/bus_line.dart';
 import '../../models/bus_stop.dart';
 import '../../models/upcoming_stop.dart';
 import '../../repositories/transport_repository.dart';
@@ -47,9 +50,17 @@ class _MainMapScreenState extends State<MainMapScreen>
   List<Bus> _buses = [];
   // Cached marker lists to reduce per-build allocations
   List<Marker> _cachedStopMarkers = const [];
-  List<Marker> _cachedBusMarkers = const [];
   List<LatLng> _selectedLinePolyline = const [];
   final Map<String, List<LatLng>> _lineRouteCache = {};
+  
+  // Bus movement tracking (for smooth movement polylines)
+  final Map<String, List<LatLng>> _busMovementTrails = {};
+  final Map<String, LatLng> _busLastPositions = {};
+  List<Polyline> _busTrailPolylines = const [];
+  
+  // Bus movement animation (smooth movement transitions)
+  final Map<String, LatLng> _displayedBusPositions = {}; // Animated position
+  final Map<String, AnimationController> _busAnimationControllers = {};
   bool _isFetchingRoute = false;
   MapStatus _status = MapStatus.loading;
   String _errorMessage = '';
@@ -141,14 +152,12 @@ class _MainMapScreenState extends State<MainMapScreen>
 
     _busesSubscription = _repository.busStream.listen(
       (buses) {
-        if (mounted) {
-          _loadingTimeoutTimer?.cancel(); // Cancel timeout since we got data
-          setState(() {
-            _buses = buses;
-            _status = MapStatus.success;
-            _rebuildBusMarkers(); // Rebuild markers inside setState so UI updates
-          });
-        }
+        if (!mounted) return;
+        _loadingTimeoutTimer?.cancel(); // Cancel timeout since we got data
+        _buses = buses;
+        _status = MapStatus.success;
+        _syncBusAnimations(buses);
+        _rebuildBusMarkers();
       },
       onError: (error) {
         if (mounted) {
@@ -201,6 +210,11 @@ class _MainMapScreenState extends State<MainMapScreen>
   void dispose() {
     _hideModernLoadingOverlay(); // إزالة الـ overlay إذا كان موجوداً
     _mapAnimationController?.dispose();
+    // تنظيف animation controllers للباصات
+    for (final controller in _busAnimationControllers.values) {
+      controller.dispose();
+    }
+    _busAnimationControllers.clear();
     _mapController.dispose();
     _stopsSubscription?.cancel();
     _busesSubscription?.cancel();
@@ -224,10 +238,12 @@ class _MainMapScreenState extends State<MainMapScreen>
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) return;
       }
-      if (permission == LocationPermission.deniedForever) return;
 
       // Get initial position
-      final position = await Geolocator.getCurrentPosition();
+      final initialSettings = _buildUserLocationSettings();
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: initialSettings,
+      );
       if (mounted) {
         setState(() {
           _userLocation = LatLng(position.latitude, position.longitude);
@@ -239,12 +255,10 @@ class _MainMapScreenState extends State<MainMapScreen>
       }
 
       // Start listening to position changes
+      final locationSettings = _buildUserLocationSettings();
       _userLocationSubscription =
           Geolocator.getPositionStream(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              distanceFilter: 10, // Update every 10 meters
-            ),
+            locationSettings: locationSettings,
           ).listen((Position position) {
             if (mounted) {
               setState(() {
@@ -259,6 +273,30 @@ class _MainMapScreenState extends State<MainMapScreen>
     } catch (e) {
       debugPrint('Error starting location tracking: $e');
     }
+  }
+
+  LocationSettings _buildUserLocationSettings() {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 5,
+        intervalDuration: const Duration(seconds: 1),
+      );
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS) {
+      return AppleSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 5,
+        pauseLocationUpdatesAutomatically: false,
+      );
+    }
+
+    return const LocationSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 5,
+    );
   }
 
   void _centerMapOnUser({double zoom = 16.0}) {
@@ -499,7 +537,7 @@ class _MainMapScreenState extends State<MainMapScreen>
                       ),
                     ],
                   ),
-                MarkerLayer(markers: _cachedBusMarkers),
+                MarkerLayer(markers: _buildBusMarkers()),
                 if (_userLocation != null)
                   MarkerLayer(
                     markers: [
@@ -789,6 +827,10 @@ class _MainMapScreenState extends State<MainMapScreen>
   List<Marker> _buildBusMarkers() {
     final buses = _applyBusFilter(_buses);
     return buses.map((bus) {
+      final rawPosition = LatLng(bus.position.latitude, bus.position.longitude);
+      // استخدام الموقع المحرّك (أو الموقع الفعلي إذا ما كان في animation)
+      final displayedPosition = _displayedBusPositions[bus.id] ?? rawPosition;
+      
       final isSelected = _selectedBus?.id == bus.id;
       final lineName = _getLineNameById(bus.lineId) ?? 'غير معروف';
       final accentColor = _getBusColor(bus.status);
@@ -799,7 +841,7 @@ class _MainMapScreenState extends State<MainMapScreen>
         key: ValueKey('bus_${bus.id}'),
         width: 56.0,
         height: 100.0, // Increased from 72 to accommodate content
-        point: bus.position,
+        point: displayedPosition,  // استخدم الموقع المحرّك
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -1258,7 +1300,157 @@ class _MainMapScreenState extends State<MainMapScreen>
   }
 
   void _rebuildBusMarkers() {
-    _cachedBusMarkers = _buildBusMarkers();
+    _updateBusMovementTrailsSync();
+    if (!mounted) return;
+    setState(() {});
+  }
+  
+  /// نسخة بدون setState لـ updateBusMovementTrails (تُستدعى من داخل setState)
+  void _updateBusMovementTrailsSync() {
+    final trails = <Polyline>[];
+    final buses = _applyBusFilter(_buses);
+
+    const double minTrailDistance = 6.0;
+    const double maxTrailJump = 150.0;
+    const int maxTrailPoints = 30;
+
+    for (final bus in buses) {
+      final currentPos = LatLng(bus.position.latitude, bus.position.longitude);
+
+      if (!_busMovementTrails.containsKey(bus.id)) {
+        _busMovementTrails[bus.id] = [];
+      }
+
+      final trail = _busMovementTrails[bus.id]!;
+      final lastPos = _busLastPositions[bus.id];
+
+      if (lastPos != null) {
+        final distance = const Distance().distance(lastPos, currentPos);
+        if (distance >= minTrailDistance) {
+          if (distance < maxTrailJump) {
+            trail.add(lastPos);
+            trail.add(currentPos);
+            if (trail.length > maxTrailPoints) {
+              trail.removeRange(0, trail.length - maxTrailPoints);
+            }
+          } else {
+            trail.clear();
+          }
+        }
+      }
+
+      _busLastPositions[bus.id] = currentPos;
+
+      if (trail.length >= 2) {
+        trails.add(
+          Polyline(
+            points: trail,
+            color: _getBusGradient(bus.status).colors.first.withValues(alpha: 0.15),
+            strokeWidth: 4.0,
+            strokeCap: StrokeCap.round,
+            strokeJoin: StrokeJoin.round,
+          ),
+        );
+      }
+    }
+
+    _busTrailPolylines = trails;
+  }
+
+  void _syncBusAnimations(List<Bus> buses) {
+    for (final bus in buses) {
+      final rawPosition = LatLng(
+        bus.position.latitude,
+        bus.position.longitude,
+      );
+      final snappedPosition = _snapToRoute(bus.lineId, rawPosition);
+      _animateBusMovement(bus.id, snappedPosition);
+    }
+  }
+
+  List<LatLng> _getLineRoute(String lineId) {
+    if (lineId.isEmpty) return const [];
+
+    final cached = _lineRouteCache[lineId];
+    if (cached != null && cached.length >= 2) {
+      return cached;
+    }
+
+    BusLine? line;
+    try {
+      line = _repository.busLines.firstWhere((l) => l.id == lineId);
+    } catch (_) {
+      return const [];
+    }
+
+    final points = <LatLng>[];
+    if (line.path.isNotEmpty) {
+      points.addAll(line.path);
+    } else if (line.orderedStops.isNotEmpty) {
+      points.addAll(line.orderedStops.map((s) => s.position));
+    } else if (line.stops.isNotEmpty) {
+      points.addAll(line.stops.map((s) => s.position));
+    }
+
+    if (points.length < 2) return const [];
+
+    final cleaned = _cleanupPath(points);
+    _lineRouteCache[lineId] = cleaned;
+    return cleaned;
+  }
+
+  LatLng _snapToRoute(String lineId, LatLng rawPosition) {
+    final route = _getLineRoute(lineId);
+    if (route.length < 2) return rawPosition;
+
+    LatLng? bestPoint;
+    double bestDistance = double.infinity;
+
+    for (int i = 0; i < route.length - 1; i++) {
+      final projected = _projectPointOnSegment(
+        rawPosition,
+        route[i],
+        route[i + 1],
+      );
+      final distance = const Distance().distance(rawPosition, projected);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestPoint = projected;
+      }
+    }
+
+    const double maxSnapDistanceMeters = 60.0;
+    if (bestPoint == null || bestDistance > maxSnapDistanceMeters) {
+      return rawPosition;
+    }
+
+    return bestPoint;
+  }
+
+  LatLng _projectPointOnSegment(LatLng point, LatLng a, LatLng b) {
+    final meanLat = (a.latitude + b.latitude) * 0.5;
+    final scale = math.cos(meanLat * math.pi / 180.0);
+
+    final ax = a.longitude * scale;
+    final ay = a.latitude;
+    final bx = b.longitude * scale;
+    final by = b.latitude;
+    final px = point.longitude * scale;
+    final py = point.latitude;
+
+    final dx = bx - ax;
+    final dy = by - ay;
+    if (dx == 0 && dy == 0) {
+      return a;
+    }
+
+    final t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+    final clamped = t.clamp(0.0, 1.0);
+
+    final snappedLat = ay + dy * clamped;
+    final snappedLng = (ax + dx * clamped) / scale;
+
+    return LatLng(snappedLat, snappedLng);
   }
 
   Future<void> _updateNearestBusInfo() async {
@@ -1559,19 +1751,24 @@ class _MainMapScreenState extends State<MainMapScreen>
   }
 
   Future<Position> _determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) return Future.error('خدمات تحديد الموقع معطلة.');
-    permission = await Geolocator.checkPermission();
+
+    var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied)
+      if (permission == LocationPermission.denied) {
         return Future.error('تم رفض صلاحيات الوصول للموقع.');
+      }
     }
-    if (permission == LocationPermission.deniedForever)
+
+    if (permission == LocationPermission.deniedForever) {
       return Future.error('تم رفض صلاحيات الموقع بشكل دائم.');
-    return await Geolocator.getCurrentPosition();
+    }
+
+    return await Geolocator.getCurrentPosition(
+      locationSettings: _buildUserLocationSettings(),
+    );
   }
 
   Color _getBusColor(BusStatus status) {
@@ -1938,6 +2135,84 @@ class _MainMapScreenState extends State<MainMapScreen>
     }
   }
 
+  /// تحريك أيقونة الباص بسلاسة من الموقع الحالي للموقع الجديد
+  void _animateBusMovement(String busId, LatLng newPosition) {
+    // إذا ما في موقع معروض = ابدأ من الموقع الجديد مباشرة
+    if (!_displayedBusPositions.containsKey(busId)) {
+      _displayedBusPositions[busId] = newPosition;
+      return;
+    }
+
+    final currentDisplayedPos = _displayedBusPositions[busId]!;
+    
+    // حساب المسافة بين الموقع المعروض والموقع الجديد
+    final distance = const Distance().distance(currentDisplayedPos, newPosition);
+    
+    // إذا كانت المسافة صغيرة جداً (أقل من 5 متر) = تحديث بدون animation
+    if (distance < 5) {
+      _displayedBusPositions[busId] = newPosition;
+      return;
+    }
+    
+    // إذا كانت المسافة كبيرة جداً (أكثر من 200 متر) = قفزة GPS (لا animation)
+    if (distance > 200) {
+      _displayedBusPositions[busId] = newPosition;
+      return;
+    }
+    
+    // حساب مدة الـ animation بناءً على المسافة والسرعة المتوقعة
+    int durationMs = ((distance / 100) * 1000).toInt().clamp(300, 2000);
+    
+    // إذا كان في controller موجود = قتله
+    if (_busAnimationControllers.containsKey(busId)) {
+      _busAnimationControllers[busId]!.dispose();
+    }
+    
+    // إنشاء animation controller جديد
+    final controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: durationMs),
+    );
+    
+    _busAnimationControllers[busId] = controller;
+    
+    // Custom Tween interpolation لـ LatLng (لأن LatLng ما يدعم Tween مباشرة)
+    final animation = controller.drive(
+      Tween<double>(begin: 0, end: 1).chain(
+        CurveTween(curve: Curves.easeInOutQuad),
+      ),
+    );
+    
+    // Listener لتحديث الموقع المعروض في كل frame
+    animation.addListener(() {
+      if (mounted) {
+        // Interpolate بين الموقع الحالي والموقع الجديد
+        final progress = animation.value;
+        final interpolatedLat = currentDisplayedPos.latitude + 
+            (newPosition.latitude - currentDisplayedPos.latitude) * progress;
+        final interpolatedLng = currentDisplayedPos.longitude + 
+            (newPosition.longitude - currentDisplayedPos.longitude) * progress;
+        
+        setState(() {
+          _displayedBusPositions[busId] = LatLng(interpolatedLat, interpolatedLng);
+        });
+      }
+    });
+    
+    // بعد انتهاء الـ animation
+    animation.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        // التأكد من أن الموقع الأخير صحيح
+        _displayedBusPositions[busId] = newPosition;
+        controller.dispose();
+        _busAnimationControllers.remove(busId);
+      }
+    });
+    
+    // بدء الـ animation
+    controller.forward();
+  }
+
   List<LatLng> _buildSelectedLinePolyline({String? lineIdOverride}) {
     final targetLineId = lineIdOverride ?? _selectedLineId;
     if (targetLineId == null) return const [];
@@ -2023,45 +2298,86 @@ class _MainMapScreenState extends State<MainMapScreen>
     try {
       if (baseStops.length < 2) return;
 
-      // Build OSRM request with ordered stop coordinates (lng,lat)
-      final coords = baseStops
-          .map((p) => '${p.longitude},${p.latitude}')
-          .join(';');
+      List<LatLng> fullSnappedRoute = [];
+      bool hasAnySuccess = false;
 
-      final uri = Uri.parse(
-        'https://router.project-osrm.org/route/v1/driving/$coords'
-        '?overview=full&geometries=geojson',
-      );
+      // OSRM handles max 100 coordinates, and long routes can timeout.
+      // Chunking into segments ensures reliable routing. We overlap by 1 point to connect chunks.
+      const int chunkSize = 25;
 
-      final response = await http.get(uri).timeout(const Duration(seconds: 12));
-      if (response.statusCode == 200) {
-        final decoded = json.decode(response.body) as Map<String, dynamic>;
-        final routes = decoded['routes'] as List?;
-        if (routes != null && routes.isNotEmpty) {
-          final geometry = routes.first['geometry'] as Map<String, dynamic>?;
-          final coordsList = geometry?['coordinates'] as List?;
-          if (coordsList != null && coordsList.isNotEmpty) {
-            final snapped = coordsList
-                .whereType<List>()
-                .where((pair) => pair.length >= 2)
-                .map(
-                  (pair) => LatLng(
-                    (pair[1] as num).toDouble(),
-                    (pair[0] as num).toDouble(),
-                  ),
-                )
-                .toList();
+      for (int i = 0; i < baseStops.length - 1; i += chunkSize - 1) {
+        int end = i + chunkSize;
+        if (end > baseStops.length) end = baseStops.length;
 
-            if (snapped.length >= 2) {
-              _lineRouteCache[lineId] = snapped;
-              if (!mounted || _selectedLineId != lineId) return;
-              setState(() {
-                _selectedLinePolyline = snapped;
-              });
-              return;
+        final chunk = baseStops.sublist(i, end);
+        if (chunk.length < 2) continue;
+
+        // Build OSRM request with ordered stop coordinates (lng,lat)
+        final coords = chunk
+            .map((p) => '${p.longitude},${p.latitude}')
+            .join(';');
+
+        final uri = Uri.parse(
+          'https://router.project-osrm.org/route/v1/driving/$coords'
+          '?overview=full&geometries=geojson',
+        );
+
+        bool chunkSuccess = false;
+        try {
+          final response = await http.get(uri).timeout(const Duration(seconds: 10));
+          if (response.statusCode == 200) {
+            final decoded = json.decode(response.body) as Map<String, dynamic>;
+            final routes = decoded['routes'] as List?;
+            if (routes != null && routes.isNotEmpty) {
+              final geometry = routes.first['geometry'] as Map<String, dynamic>?;
+              final coordsList = geometry?['coordinates'] as List?;
+              if (coordsList != null && coordsList.isNotEmpty) {
+                final snapped = coordsList
+                    .whereType<List>()
+                    .where((pair) => pair.length >= 2)
+                    .map(
+                      (pair) => LatLng(
+                        (pair[1] as num).toDouble(),
+                        (pair[0] as num).toDouble(),
+                      ),
+                    )
+                    .toList();
+
+                if (snapped.length >= 2) {
+                  // To avoid duplicating the overlapping coordinate
+                  if (fullSnappedRoute.isNotEmpty && snapped.isNotEmpty) {
+                    fullSnappedRoute.addAll(snapped.skip(1));
+                  } else {
+                    fullSnappedRoute.addAll(snapped);
+                  }
+                  chunkSuccess = true;
+                  hasAnySuccess = true;
+                }
+              }
             }
           }
+        } catch (e) {
+          debugPrint('[RouteSnap] Chunk failed: $e');
         }
+
+        // If this chunk failed, fallback to straight line for this chunk
+        if (!chunkSuccess) {
+          debugPrint('[RouteSnap] Chunk failed, using straight line for segment');
+          if (fullSnappedRoute.isNotEmpty && chunk.isNotEmpty) {
+            fullSnappedRoute.addAll(chunk.skip(1));
+          } else {
+            fullSnappedRoute.addAll(chunk);
+          }
+        }
+      }
+
+      if (fullSnappedRoute.length >= 2 && hasAnySuccess) {
+        _lineRouteCache[lineId] = fullSnappedRoute;
+        if (!mounted || _selectedLineId != lineId) return;
+        setState(() {
+          _selectedLinePolyline = fullSnappedRoute;
+        });
+        return;
       }
       debugPrint('[RouteSnap] Falling back to base stops for line $lineId');
     } catch (e) {

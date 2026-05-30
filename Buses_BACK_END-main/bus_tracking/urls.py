@@ -9,7 +9,7 @@ from .views import (BusViewSet, BusLineViewSet, BusStopViewSet,
                     n8n_predictions_webhook, send_driver_notification, emergency_dispatch)
 from .frontend_views import (admin_dashboard, manage_buses_view, manage_routes_view, 
                              manage_stops_view, manage_drivers_view, route_detail_view,
-                             dashboard_test_view, manage_complaints_view)
+                             dashboard_test_view, manage_complaints_view, reports_view)
 from django.views.generic import TemplateView
 from django.contrib.auth import logout
 from django.shortcuts import redirect
@@ -35,7 +35,10 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')), 
     path('api/driver-auth/login/', views.DriverAuthView.as_view(), name='driver-auth-login'),
     path('api/analytics/fleet-performance/', views.fleet_performance, name='fleet-performance'),
+    path('api/reports/bus-distance/', views.bus_distance_report, name='report-bus-distance'),
+    path('api/reports/stop-frequency/', views.stop_frequency_report, name='report-stop-frequency'),
     path('api/dashboard-metrics/', views.dashboard_metrics, name='dashboard-metrics'),
+    path('api/daily-allocations/', views.apply_daily_allocations, name='daily-allocations'),
     
     # n8n Integration Endpoints
     path('api/webhooks/n8n-predictions/', n8n_predictions_webhook, name='n8n-predictions'),
@@ -49,6 +52,7 @@ urlpatterns = [
     path('stops/', manage_stops_view, name='manage-stops'),
     path('drivers/', manage_drivers_view, name='manage-drivers'),
     path('complaints/', manage_complaints_view, name='manage-complaints'),
+    path('reports/', reports_view, name='reports'),
     path('routes/<int:pk>/', route_detail_view, name='route-detail'),
     path('api/bus-line-stops/<int:pk>/', views.bus_line_stop_detail_view, name='bus-line-stop-detail'),
     path('api/submit-complaint/', submit_complaint, name='submit-complaint'),

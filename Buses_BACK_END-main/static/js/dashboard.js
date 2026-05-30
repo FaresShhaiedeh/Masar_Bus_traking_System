@@ -295,6 +295,7 @@ function initDashboard() {
         try {
             const response = await fetch(`/api/alerts/${alertId}/`, {
                 method: 'DELETE',
+                credentials: 'same-origin',
                 headers: {
                     'X-CSRFToken': getCookie('csrftoken')
                 }

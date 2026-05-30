@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', function () {
     // Translation helper
     const t = (key, fallback) => window.localizationManager ? window.localizationManager.translate(key) : fallback;
 
@@ -12,6 +12,8 @@
     let busToDeleteId = null;
     let editingBusId = null; // Tracks which bus is currently being edited
     let isAddingNewBus = false; // Tracks if the "add new bus" form should be visible
+    let allBuses = []; // Store all buses
+    let displayLimit = 50; // How many buses to show initially
 
     // --- Helper Functions ---
     // A robust function to get the CSRF token from cookies
@@ -54,13 +56,24 @@
             const response = await fetch('/api/buses/');
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             const data = await response.json();
-            const buses = Array.isArray(data) ? data : data.results;
+            allBuses = Array.isArray(data) ? data : data.results;
+            
+            renderBusesTable();
+        } catch (error) {
+            console.error('Failed to fetch buses:', error);
+            busesTableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Error fetching bus data.</td></tr>';
+        }
+    }
 
+    async function renderBusesTable() {
+        try {
             busesTableBody.innerHTML = ''; // Always start with a clean slate
+
+            let htmlContent = '';
 
             // Render the "Add New Bus" form if the state is set to true
             if (isAddingNewBus) {
-                busesTableBody.innerHTML += `
+                htmlContent += `
                     <tr id="add-bus-row">
                         <td class="whitespace-nowrap px-6 py-4 font-medium text-gray-900 dark:text-white">New</td>
                         <td class="whitespace-nowrap px-6 py-4"><input type="text" id="add-license-plate" class="bg-gray-100 dark:bg-gray-700 rounded w-full" placeholder="License Plate" required></td>
@@ -72,16 +85,17 @@
                         </td>
                     </tr>
                 `;
-                const addBusLineSelect = document.getElementById('add-bus-line-select');
-                await populateBusLinesDropdown(addBusLineSelect);
             }
 
             // Render the list of buses
-            if (buses && buses.length > 0) {
-                for (const bus of buses) {
+            let editingBusLineId = null;
+            if (allBuses && allBuses.length > 0) {
+                const busesToShow = allBuses.slice(0, displayLimit);
+                for (const bus of busesToShow) {
                     // Check if this is the bus we are currently editing
                     if (bus.bus_id === editingBusId) {
-                        const editRowHtml = `
+                        editingBusLineId = bus.bus_line ? bus.bus_line.route_id : null;
+                        htmlContent += `
                             <tr class="bg-blue-50 dark:bg-blue-900/50" data-bus-id="${bus.bus_id}">
                                 <td class="id-cell whitespace-nowrap px-6 py-4 font-medium text-gray-900 dark:text-white">${bus.bus_id}</td>
                                 <td class="license-plate-cell whitespace-nowrap px-6 py-4"><input type="text" value="${bus.license_plate}" class="bg-white dark:bg-gray-700 rounded w-full"></td>
@@ -95,15 +109,11 @@
                                 </td>
                             </tr>
                         `;
-                        busesTableBody.innerHTML += editRowHtml;
-                        const busLineSelect = busesTableBody.querySelector(`[data-bus-id="${bus.bus_id}"] .bus-line-cell select`);
-                        const currentBusLineId = bus.bus_line ? bus.bus_line.route_id : null;
-                        await populateBusLinesDropdown(busLineSelect, currentBusLineId);
                     } else {
                         // Render a normal, non-editable row
                         const busLineName = bus.bus_line ? bus.bus_line.route_name : t('common.na', 'N/A');
                         const driverName = bus.current_driver_name || t('common.na', 'N/A');
-                        const normalRowHtml = `
+                        htmlContent += `
                             <tr class="hover:bg-gray-50 dark:hover:bg-background-dark" data-bus-id="${bus.bus_id}">
                                 <td class="id-cell whitespace-nowrap px-6 py-4 font-medium text-gray-900 dark:text-white">${bus.bus_id}</td>
                                 <td class="license-plate-cell whitespace-nowrap px-6 py-4 text-gray-600 dark:text-gray-300">${bus.license_plate}</td>
@@ -117,15 +127,41 @@
                                 </td>
                             </tr>
                         `;
-                        busesTableBody.innerHTML += normalRowHtml;
                     }
                 }
+                
+                // Add Load More button if needed
+                if (allBuses.length > displayLimit) {
+                    htmlContent += `
+                        <tr id="load-more-row">
+                            <td colspan="5" class="text-center py-4">
+                                <button id="load-more-btn" class="tanaqul-btn px-6 py-2 bg-[#2C3E50] text-white rounded-lg hover:bg-[#1A252F]">
+                                    ${t('common.loadMore', 'عرض المزيد')} (${allBuses.length - displayLimit} متبقي)
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }
             } else if (!isAddingNewBus) {
-                busesTableBody.innerHTML += '<tr><td colspan="5" class="text-center py-4">No buses available.</td></tr>';
+                htmlContent += '<tr><td colspan="5" class="text-center py-4">No buses available.</td></tr>';
+            }
+
+            busesTableBody.innerHTML = htmlContent;
+
+            // Run post-render tasks like populating dropdowns
+            if (isAddingNewBus) {
+                const addBusLineSelect = document.getElementById('add-bus-line-select');
+                await populateBusLinesDropdown(addBusLineSelect);
+            }
+            if (editingBusId) {
+                const busLineSelect = busesTableBody.querySelector(`[data-bus-id="${editingBusId}"] .bus-line-cell select`);
+                if (busLineSelect) {
+                    await populateBusLinesDropdown(busLineSelect, editingBusLineId);
+                }
             }
         } catch (error) {
-            console.error('Failed to fetch buses:', error);
-            busesTableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Error fetching bus data.</td></tr>';
+            console.error('Failed to render buses:', error);
+            busesTableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Error rendering bus data.</td></tr>';
         }
     }
 
@@ -218,7 +254,13 @@
         if (target.closest('#save-new-bus-btn')) addNewBus();
         if (target.closest('#cancel-new-bus-btn')) {
             isAddingNewBus = false;
-            fetchBuses();
+            renderBusesTable();
+        }
+        
+        if (target.closest('#load-more-btn')) {
+            displayLimit += 50;
+            renderBusesTable();
+            return;
         }
 
         const busId = row.getAttribute('data-bus-id');
@@ -228,7 +270,7 @@
         if (target.closest('.edit-btn')) {
             editingBusId = parseInt(busId, 10); // Set the bus to edit
             isAddingNewBus = false; // Ensure we are not in add mode
-            fetchBuses(); // Re-render the table in edit mode for this row
+            renderBusesTable(); // Re-render the table in edit mode for this row
         }
 
         if (target.closest('.delete-btn')) {
@@ -242,7 +284,7 @@
 
         if (target.closest('.cancel-edit-btn')) {
             editingBusId = null; // Cancel editing
-            fetchBuses(); // Re-render the table in its normal state
+            renderBusesTable(); // Re-render the table in its normal state
         }
     });
 

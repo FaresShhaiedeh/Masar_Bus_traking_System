@@ -1,0 +1,230 @@
+{
+  "main": {
+    "id": "9631d8389eb0836c",
+    "type": "split",
+    "children": [
+      {
+        "id": "0cbb9d806ee3506d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ae673642188c42be",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4678609028d38efe",
+    "type": "split",
+    "children": [
+      {
+        "id": "f369aa2b8139ec01",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "1c4573c8f6d70f45",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "635e0ba6078e6eb0",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "ba4185c32b06dbaf",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "3add91e59e6b1045",
+    "type": "split",
+    "children": [
+      {
+        "id": "9540338b2985774e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "26a381101c950260",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "349ef7f4a2f4a00c",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "59f289022b8a5cd1",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "0d7413a605558834",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "4f343c38e38d3e53",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "ae673642188c42be",
+  "lastOpenFiles": [
+    "user_app-main/build/app/outputs/flutter-apk/app-release.apk",
+    "user_app-main/build/app/outputs/flutter-apk",
+    "user_app-main/build/app/intermediates/apk_ide_redirect_file/release/createReleaseApkListingFileRedirect/redirect.txt",
+    "user_app-main/build/app/intermediates/apk_ide_redirect_file/release/createReleaseApkListingFileRedirect",
+    "user_app-main/build/app/intermediates/apk_ide_redirect_file/release",
+    "user_app-main/build/app/intermediates/apk_ide_redirect_file",
+    "user_app-main/build/app/outputs/apk/release/output-metadata.json",
+    "user_app-main/build/app/outputs/apk/release/baselineProfiles/1/app-release.dm",
+    "user_app-main/build/app/outputs/apk/release/baselineProfiles/0/app-release.dm",
+    "user_app-main/build/app/outputs/apk/release/baselineProfiles/1",
+    "user_app-main/build/app/outputs/apk/release/baselineProfiles/0",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/notify_panel_notification_icon_bg.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/notification_bg_normal_pressed.9.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/notification_bg_normal.9.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/notification_bg_low_pressed.9.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/notification_bg_low_normal.9.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/ic_launcher_foreground.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/googleg_standard_color_18.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/googleg_disabled_color_18.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/common_google_signin_btn_text_light_normal_background.9.png",
+    "user_app-main/build/app/intermediates/merged-not-compiled-resources/release/drawable-mdpi-v4/common_google_signin_btn_text_dark_normal_background.9.png",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Core Models & Admin Interface.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/test_connection().md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_API ViewSets & Serializers.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/BusLine.md",
+    "2026-05-22.md",
+    "Untitled.canvas",
+    "PERFORMANCE_OPTIMIZATION_PLAN.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/graph.canvas",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_System Component 64.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Views Extension Logic.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_System Component 52.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_System Component 51.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_System Component 50.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Django Admin Extensions.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Module Package Initializer.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Django URL Routing Config.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_ASGI Async Server Config.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_SQL Connection Check Utility.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_API Active Test Utility.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Migration 0010 Database Indexing Optimization.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_BusStop Serializer Extensions.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_WebSocket Update Listener Script.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Driver Access Key Validation.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Realtime Bus Speed Serializer.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Ngrok Middleware Integration.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_Django Management Commands.md",
+    "Buses_BACK_END-main/graphify-out/obsidian/_COMMUNITY_System Documentation & Requirements.md"
+  ]
+}

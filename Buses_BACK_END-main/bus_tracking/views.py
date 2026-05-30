@@ -10,7 +10,7 @@ from rest_framework.response import Response
 import datetime
 import hashlib
 from django.utils import timezone
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Count, OuterRef, Prefetch, Subquery
 from django.core.cache import cache
 from .models import (
@@ -151,6 +151,44 @@ def haversine(lat1, lon1, lat2, lon2):
     distance = R * c
     return distance
 
+
+def _get_period_range(period: Optional[str]) -> Tuple[str, datetime.datetime, datetime.datetime]:
+    now = timezone.now()
+    key = (period or 'day').strip().lower()
+
+    if key in {'week', 'weekly'}:
+        start = now - datetime.timedelta(days=now.weekday())
+        key = 'week'
+    elif key in {'month', 'monthly'}:
+        start = now.replace(day=1)
+        key = 'month'
+    else:
+        start = now
+        key = 'day'
+
+    start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    return key, start, now
+
+
+def _sum_distance_from_logs(logs) -> Tuple[float, int]:
+    total = 0.0
+    points = 0
+    prev_location = None
+    for log in logs:
+        location = log.location
+        if not location:
+            continue
+        points += 1
+        if prev_location is not None:
+            total += haversine(
+                prev_location.latitude,
+                prev_location.longitude,
+                location.latitude,
+                location.longitude,
+            )
+        prev_location = location
+    return total, points
+
 def _point_to_segment_distance(point_lat: float, point_lon: float, 
                                 seg_start_lat: float, seg_start_lon: float,
                                 seg_end_lat: float, seg_end_lon: float) -> float:
@@ -187,6 +225,36 @@ def _point_to_segment_distance(point_lat: float, point_lon: float,
     closest_lon = math.degrees(a_lon + t * ab_lon)
     
     return haversine(point_lat, point_lon, closest_lat, closest_lon)
+
+def _snap_point_to_segment(point_lat: float, point_lon: float, 
+                           seg_start_lat: float, seg_start_lon: float,
+                           seg_end_lat: float, seg_end_lon: float) -> Tuple[float, float, float]:
+    """
+    Projects GPS point (point_lat, point_lon) onto segment (A -> B).
+    Returns: (snapped_lat, snapped_lon, distance_km)
+    """
+    # Conversions to radians
+    p_lat, p_lon = math.radians(point_lat), math.radians(point_lon)
+    a_lat, a_lon = math.radians(seg_start_lat), math.radians(seg_start_lon)
+    b_lat, b_lon = math.radians(seg_end_lat), math.radians(seg_end_lon)
+    
+    ab_lat = b_lat - a_lat
+    ab_lon = b_lon - a_lon
+    ap_lat = p_lat - a_lat
+    ap_lon = p_lon - a_lon
+    
+    ab_sq = ab_lat * ab_lat + ab_lon * ab_lon
+    if ab_sq == 0:
+        dist = haversine(point_lat, point_lon, seg_start_lat, seg_start_lon)
+        return seg_start_lat, seg_start_lon, dist
+        
+    t = max(0, min(1, (ap_lat * ab_lat + ap_lon * ab_lon) / ab_sq))
+    
+    closest_lat = math.degrees(a_lat + t * ab_lat)
+    closest_lon = math.degrees(a_lon + t * ab_lon)
+    
+    dist = haversine(point_lat, point_lon, closest_lat, closest_lon)
+    return closest_lat, closest_lon, dist
 
 def _find_bus_position_on_route(lat: float, lon: float, stops: List) -> Tuple[int, int, float]:
     """
@@ -246,7 +314,17 @@ def _latest_speed_kmh(bus: Bus, default_speed_kmh: float = 30.0) -> float:
     return speed
 
 def _ordered_stops_for_line(bus_line: BusLine) -> List[BusLineStop]:
-    return list(BusLineStop.objects.filter(bus_line=bus_line).select_related('bus_stop__location').order_by('order'))
+    if not bus_line:
+        return []
+    version = _get_cache_version('bus-lines')
+    cache_key = f"bus_line_stops:v{version}:{bus_line.route_id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+    stops = list(BusLineStop.objects.filter(bus_line=bus_line).select_related('bus_stop__location').order_by('order'))
+    cache.set(cache_key, stops, 3600)
+    return stops
+
 
 def _compute_cumulative_distances_from_point(lat: float, lon: float, stops: List[BusLineStop], arrival_threshold_km: float = 0.1) -> Tuple[int, List[float]]:
     """
@@ -492,6 +570,175 @@ def fleet_performance(request):
         })
         
     return Response(data, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def bus_distance_report(request):
+    period, start_time, end_time = _get_period_range(request.query_params.get('period'))
+    total_buses = Bus.objects.count()
+    limit = _parse_limit(request.query_params.get('limit'), total_buses, max(total_buses, 1))
+
+    buses = (
+        Bus.objects.select_related('bus_line')
+        .only('bus_id', 'license_plate', 'bus_line__route_id', 'bus_line__route_name')
+        .order_by('bus_id')
+    )[:limit]
+
+    results = []
+    total_distance = 0.0
+
+    for bus in buses:
+        logs = (
+            BusLocationLog.objects.filter(
+                bus=bus,
+                timestamp__gte=start_time,
+                timestamp__lte=end_time,
+                location__isnull=False,
+            )
+            .select_related('location')
+            .only('location__latitude', 'location__longitude', 'timestamp')
+            .order_by('timestamp')
+        )
+
+        distance_km, points_count = _sum_distance_from_logs(logs)
+        total_distance += distance_km
+
+        results.append({
+            'bus_id': bus.bus_id,
+            'license_plate': bus.license_plate,
+            'route_id': bus.bus_line.route_id if bus.bus_line else None,
+            'route_name': bus.bus_line.route_name if bus.bus_line else 'غير مرتبط',
+            'distance_km': round(distance_km, 3),
+            'points': points_count,
+        })
+
+    results.sort(key=lambda row: row['distance_km'], reverse=True)
+
+    return Response({
+        'period': period,
+        'start': start_time.isoformat(),
+        'end': end_time.isoformat(),
+        'total_distance_km': round(total_distance, 3),
+        'buses': results,
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def stop_frequency_report(request):
+    period, start_time, end_time = _get_period_range(request.query_params.get('period'))
+    limit = _parse_limit(request.query_params.get('limit'), 200, 2000)
+    threshold_km = float(request.query_params.get('threshold_km', 0.05))
+    cooldown_minutes = int(request.query_params.get('cooldown_minutes', 4))
+    line_id = request.query_params.get('line_id')
+
+    lines = BusLine.objects.all().order_by('route_id')
+    if line_id:
+        try:
+            lines = lines.filter(route_id=int(line_id))
+        except (TypeError, ValueError):
+            lines = lines.none()
+
+    records = []
+
+    for line in lines:
+        stops = list(
+            BusLineStop.objects.filter(bus_line=line)
+            .select_related('bus_stop__location')
+            .order_by('order')
+        )
+        if not stops:
+            continue
+
+        logs = (
+            BusLocationLog.objects.filter(
+                bus__bus_line=line,
+                timestamp__gte=start_time,
+                timestamp__lte=end_time,
+                location__isnull=False,
+            )
+            .select_related('location', 'bus')
+            .only('bus_id', 'location__latitude', 'location__longitude', 'timestamp')
+            .order_by('timestamp')
+        )
+
+        if not logs.exists():
+            continue
+
+        arrival_times = defaultdict(list)
+        last_seen = {}
+
+        for log in logs:
+            location = log.location
+            if not location:
+                continue
+
+            for stop in stops:
+                stop_location = stop.bus_stop.location
+                if not stop_location:
+                    continue
+
+                distance = haversine(
+                    location.latitude,
+                    location.longitude,
+                    stop_location.latitude,
+                    stop_location.longitude,
+                )
+
+                if distance <= threshold_km:
+                    key = (stop.bus_stop.stop_id, log.bus_id)
+                    last_time = last_seen.get(key)
+                    if last_time is not None:
+                        delta = (log.timestamp - last_time).total_seconds()
+                        if delta < cooldown_minutes * 60:
+                            continue
+
+                    last_seen[key] = log.timestamp
+                    arrival_times[stop.bus_stop.stop_id].append(log.timestamp)
+
+        for stop in stops:
+            stop_id = stop.bus_stop.stop_id
+            times = sorted(arrival_times.get(stop_id, []))
+            intervals = 0
+            avg_minutes = None
+
+            if len(times) >= 2:
+                diffs = [
+                    (times[i + 1] - times[i]).total_seconds() / 60
+                    for i in range(len(times) - 1)
+                ]
+                intervals = len(diffs)
+                avg_minutes = sum(diffs) / intervals if intervals else None
+
+            records.append({
+                'route_id': line.route_id,
+                'route_name': line.route_name,
+                'stop_id': stop_id,
+                'stop_name': stop.bus_stop.stop_name,
+                'avg_headway_minutes': avg_minutes,
+                'arrivals': len(times),
+                'intervals': intervals,
+            })
+
+    records.sort(
+        key=lambda row: (
+            row['avg_headway_minutes'] is None,
+            -(row['avg_headway_minutes'] or 0),
+        )
+    )
+
+    if limit:
+        records = records[:limit]
+
+    return Response({
+        'period': period,
+        'start': start_time.isoformat(),
+        'end': end_time.isoformat(),
+        'threshold_km': threshold_km,
+        'cooldown_minutes': cooldown_minutes,
+        'records': records,
+    }, status=status.HTTP_200_OK)
 
 
 @api_view(['GET'])
@@ -1076,114 +1323,156 @@ class BusViewSet(viewsets.ModelViewSet):
         except (ValueError, TypeError):
             return Response({'error': 'Invalid latitude or longitude format.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        location = Location.objects.create(latitude=lat, longitude=lon)
-        bus.current_location = location
+        # Fetch stops once for all calculations (snapping, ETA, off-route checks) to avoid DB queries duplication
+        ordered_stops = []
+        if bus.bus_line:
+            ordered_stops = _ordered_stops_for_line(bus.bus_line)
+
+        # Route Snapping (Map Matching)
+        final_lat = lat
+        final_lon = lon
+        is_snapped = False
+        
+        try:
+            if ordered_stops and len(ordered_stops) >= 2:
+                prev_idx, next_idx, segment_distance = _find_bus_position_on_route(
+                    lat, lon, ordered_stops
+                )
+                
+                # Snapping threshold: 200 meters (0.2 km)
+                SNAPPING_THRESHOLD_KM = 0.2
+                
+                if segment_distance < SNAPPING_THRESHOLD_KM:
+                    stop_a = ordered_stops[prev_idx]
+                    stop_b = ordered_stops[next_idx]
+                    
+                    if (stop_a.bus_stop and stop_a.bus_stop.location and 
+                        stop_b.bus_stop and stop_b.bus_stop.location):
+                        
+                        snapped_lat, snapped_lon, _ = _snap_point_to_segment(
+                            lat, lon,
+                            stop_a.bus_stop.location.latitude, stop_a.bus_stop.location.longitude,
+                            stop_b.bus_stop.location.latitude, stop_b.bus_stop.location.longitude
+                        )
+                        final_lat = snapped_lat
+                        final_lon = snapped_lon
+                        is_snapped = True
+                        print(f"[Snapping] Bus {bus.license_plate} snapped from ({lat}, {lon}) to ({final_lat}, {final_lon}) (dist: {segment_distance*1000:.1f}m)")
+        except Exception as snap_err:
+            print(f"[Snapping] Error executing route snapping: {snap_err}")
+
+        # Database creation:
+        # Save snapped location for current display, but keep raw GPS in the history log
+        if is_snapped:
+            current_location_obj = Location.objects.create(latitude=final_lat, longitude=final_lon)
+            raw_location_obj = Location.objects.create(latitude=lat, longitude=lon)
+        else:
+            current_location_obj = Location.objects.create(latitude=lat, longitude=lon)
+            raw_location_obj = current_location_obj
+            
+        bus.current_location = current_location_obj
         bus.save()
         
         BusLocationLog.objects.create(
-            bus=bus, location=location, speed=speed, timestamp=timezone.now()
+            bus=bus, location=raw_location_obj, speed=speed, timestamp=timezone.now()
         )
-        _invalidate_bus_cache()
-        _invalidate_driver_cache()
         
-        # Broadcast the location update via WebSocket
+        # Broadcast the location update via WebSocket (using snapped coordinates)
         try:
             channel_layer = get_channel_layer()
             if channel_layer:
-                print(f"[WebSocket] Broadcasting location update for bus {bus.bus_id}: lat={lat}, lon={lon}")
+                print(f"[WebSocket] Broadcasting location update for bus {bus.bus_id}: lat={final_lat}, lon={final_lon} (snapped={is_snapped})")
                 line_id = bus.bus_line.route_id if bus.bus_line else None
                 line_name = bus.bus_line.route_name if bus.bus_line else None
 
                 # Build ETA payload so the user app receives real-time stop ETAs via WebSocket
                 eta_payload = None
                 try:
-                    if bus.bus_line:
-                        ordered_stops = _ordered_stops_for_line(bus.bus_line)
-                        if ordered_stops:
-                            arrival_threshold_km = 0.1
-                            speed_kmh = _latest_speed_kmh(bus)
+                    if ordered_stops:
+                        arrival_threshold_km = 0.1
+                        speed_kmh = _latest_speed_kmh(bus)
 
-                            try:
-                                if speed is not None:
-                                    speed_kmh = max(float(speed), 0.0)
-                            except (TypeError, ValueError):
-                                pass
+                        try:
+                            if speed is not None:
+                                speed_kmh = max(float(speed), 0.0)
+                        except (TypeError, ValueError):
+                            pass
 
-                            start_idx, cum_dists_km = _compute_cumulative_distances_from_point(
-                                lat,
-                                lon,
-                                ordered_stops,
-                                arrival_threshold_km,
-                            )
+                        start_idx, cum_dists_km = _compute_cumulative_distances_from_point(
+                            final_lat,
+                            final_lon,
+                            ordered_stops,
+                            arrival_threshold_km,
+                        )
 
-                            if start_idx < len(ordered_stops) and cum_dists_km:
-                                eta_list: list[dict] = []
+                        if start_idx < len(ordered_stops) and cum_dists_km:
+                            eta_list: list[dict] = []
 
-                                def _hours_to_seconds(hours: float) -> int:
-                                    return int(hours * 3600)
+                            def _hours_to_seconds(hours: float) -> int:
+                                return int(hours * 3600)
 
-                                for i, dist_km in enumerate(cum_dists_km):
-                                    stop = ordered_stops[start_idx + i]
-                                    eta_seconds = _hours_to_seconds(dist_km / speed_kmh) if speed_kmh > 0 else None
-                                    eta_minutes = (eta_seconds / 60) if eta_seconds is not None else None
-                                    eta_list.append(
-                                        {
-                                            'stop_id': stop.bus_stop.stop_id,
-                                            'stop_name': stop.bus_stop.stop_name,
-                                            'order': stop.order,
-                                            'eta_seconds': eta_seconds,
-                                            'eta_minutes': eta_minutes,
-                                        }
-                                    )
-
-                                next_stop = ordered_stops[start_idx]
-                                next_eta_seconds = eta_list[0]['eta_seconds'] if eta_list else None
-                                next_eta_minutes = eta_list[0]['eta_minutes'] if eta_list else None
-
-                                # --- n8n Webhook Integration ---
-                                # Check if the bus has just arrived at a stop
-                                # We can derive this if start_idx > nearest_idx, or just check distance to the previous stop
-                                nearest_idx = (start_idx - 1) % len(ordered_stops) if start_idx > 0 else 0
-                                last_stop = ordered_stops[nearest_idx]
-                                
-                                dist_to_last = haversine(
-                                    lat, lon, last_stop.bus_stop.location.latitude, last_stop.bus_stop.location.longitude
+                            for i, dist_km in enumerate(cum_dists_km):
+                                stop = ordered_stops[start_idx + i]
+                                eta_seconds = _hours_to_seconds(dist_km / speed_kmh) if speed_kmh > 0 else None
+                                eta_minutes = (eta_seconds / 60) if eta_seconds is not None else None
+                                eta_list.append(
+                                    {
+                                        'stop_id': stop.bus_stop.stop_id,
+                                        'stop_name': stop.bus_stop.stop_name,
+                                        'order': stop.order,
+                                        'eta_seconds': eta_seconds,
+                                        'eta_minutes': eta_minutes,
+                                    }
                                 )
-                                # If the bus is VERY close to a stop (e.g., 50 meters), consider it arrived
-                                if dist_to_last <= 0.05:  
-                                    def trigger_n8n_webhook(bus_id, stop_id, stop_name):
-                                        try:
-                                            # We use a dummy estimated_arrival for demonstration, simulating an ETA calculated 5 minutes ago
-                                            eta_time = timezone.now() - datetime.timedelta(minutes=5)
-                                            payload = {
-                                                "bus_id": str(bus_id),
-                                                "station_id": str(stop_id),
-                                                "station_name": stop_name,
-                                                "estimated_arrival": eta_time.isoformat(),
-                                                "actual_arrival": timezone.now().isoformat()
-                                            }
-                                            requests.post('http://localhost:5678/webhook/eta-analytics', json=payload, timeout=2)
-                                        except Exception as e:
-                                            print(f"[n8n Webhook] Error: {e}")
-                                            
-                                    threading.Thread(
-                                        target=trigger_n8n_webhook, 
-                                        args=(bus.bus_id, last_stop.bus_stop.stop_id, last_stop.bus_stop.stop_name)
-                                    ).start()
-                                # -------------------------------
 
-                                eta_payload = {
-                                    'speed_kmh': speed_kmh,
-                                    'arrival_threshold_km': arrival_threshold_km,
-                                    'next_stop': {
-                                        'stop_id': next_stop.bus_stop.stop_id,
-                                        'stop_name': next_stop.bus_stop.stop_name,
-                                        'order': next_stop.order,
-                                    },
-                                    'eta_to_next_stop_seconds': next_eta_seconds,
-                                    'eta_to_next_stop_minutes': next_eta_minutes,
-                                    'eta_to_each_stop': eta_list,
-                                }
+                            next_stop = ordered_stops[start_idx]
+                            next_eta_seconds = eta_list[0]['eta_seconds'] if eta_list else None
+                            next_eta_minutes = eta_list[0]['eta_minutes'] if eta_list else None
+
+                            # --- n8n Webhook Integration ---
+                            # Check if the bus has just arrived at a stop
+                            # We can derive this if start_idx > nearest_idx, or just check distance to the previous stop
+                            nearest_idx = (start_idx - 1) % len(ordered_stops) if start_idx > 0 else 0
+                            last_stop = ordered_stops[nearest_idx]
+                            
+                            dist_to_last = haversine(
+                                final_lat, final_lon, last_stop.bus_stop.location.latitude, last_stop.bus_stop.location.longitude
+                            )
+                            # If the bus is VERY close to a stop (e.g., 50 meters), consider it arrived
+                            if dist_to_last <= 0.05:  
+                                def trigger_n8n_webhook(bus_id, stop_id, stop_name):
+                                    try:
+                                        # We use a dummy estimated_arrival for demonstration, simulating an ETA calculated 5 minutes ago
+                                        eta_time = timezone.now() - datetime.timedelta(minutes=5)
+                                        payload = {
+                                            "bus_id": str(bus_id),
+                                            "station_id": str(stop_id),
+                                            "station_name": stop_name,
+                                            "estimated_arrival": eta_time.isoformat(),
+                                            "actual_arrival": timezone.now().isoformat()
+                                        }
+                                        requests.post('http://localhost:5678/webhook/eta-analytics', json=payload, timeout=2)
+                                    except Exception as e:
+                                        print(f"[n8n Webhook] Error: {e}")
+                                        
+                                threading.Thread(
+                                    target=trigger_n8n_webhook, 
+                                    args=(bus.bus_id, last_stop.bus_stop.stop_id, last_stop.bus_stop.stop_name)
+                                ).start()
+                            # -------------------------------
+
+                            eta_payload = {
+                                'speed_kmh': speed_kmh,
+                                'arrival_threshold_km': arrival_threshold_km,
+                                'next_stop': {
+                                    'stop_id': next_stop.bus_stop.stop_id,
+                                    'stop_name': next_stop.bus_stop.stop_name,
+                                    'order': next_stop.order,
+                                },
+                                'eta_to_next_stop_seconds': next_eta_seconds,
+                                'eta_to_next_stop_minutes': next_eta_minutes,
+                                'eta_to_each_stop': eta_list,
+                            }
                 except Exception as calc_err:
                     # Non-fatal: keep broadcasting even if ETA calculation fails
                     print(f"[WebSocket] ETA calculation error for bus {bus.bus_id}: {calc_err}")
@@ -1195,8 +1484,8 @@ class BusViewSet(viewsets.ModelViewSet):
                         'data': {
                             'bus_id': bus.bus_id,
                             'license_plate': bus.license_plate,
-                            'latitude': lat,
-                            'longitude': lon,
+                            'latitude': final_lat,
+                            'longitude': final_lon,
                             'speed': speed,
                             'current_speed': speed,
                             'line_id': line_id,
@@ -1215,70 +1504,66 @@ class BusViewSet(viewsets.ModelViewSet):
         
         # Check if bus is off route - using segment-based detection (respects stop order)
         try:
-            if bus.bus_line:
-                # Get ordered stops for the line
-                ordered_stops = _ordered_stops_for_line(bus.bus_line)
+            if ordered_stops and len(ordered_stops) >= 2:
+                # Find the bus position on the route (which segment it's on)
+                prev_idx, next_idx, segment_distance = _find_bus_position_on_route(
+                    lat, lon, ordered_stops
+                )
                 
-                if len(ordered_stops) >= 2:
-                    # Find the bus position on the route (which segment it's on)
-                    prev_idx, next_idx, segment_distance = _find_bus_position_on_route(
-                        lat, lon, ordered_stops
+                # ALERT_DISTANCE_THRESHOLD_KM = distance from the route segment
+                ALERT_DISTANCE_THRESHOLD_KM = 0.2  # 200 meters from the route path (matches snapping threshold)
+                
+                if segment_distance > ALERT_DISTANCE_THRESHOLD_KM:
+                    # Bus is off route
+                    prev_stop_name = ordered_stops[prev_idx].bus_stop.stop_name if prev_idx >= 0 else "بداية الخط"
+                    next_stop_name = ordered_stops[next_idx].bus_stop.stop_name if next_idx < len(ordered_stops) else "نهاية الخط"
+                    
+                    Alert.objects.update_or_create(
+                        bus=bus,
+                        alert_type='OFF_ROUTE',
+                        is_resolved=False,
+                        defaults={
+                            'message': f'الباص {bus.license_plate} خارج المسار! المسافة: {segment_distance:.2f} كم. كان يجب أن يكون بين محطة "{prev_stop_name}" ومحطة "{next_stop_name}".',
+                            'timestamp': timezone.now()
+                        }
                     )
-                    
-                    # ALERT_DISTANCE_THRESHOLD_KM = distance from the route segment
-                    ALERT_DISTANCE_THRESHOLD_KM = 0.5  # 500 meters from the route path
-                    
-                    if segment_distance > ALERT_DISTANCE_THRESHOLD_KM:
-                        # Bus is off route
-                        prev_stop_name = ordered_stops[prev_idx].bus_stop.stop_name if prev_idx >= 0 else "بداية الخط"
-                        next_stop_name = ordered_stops[next_idx].bus_stop.stop_name if next_idx < len(ordered_stops) else "نهاية الخط"
-                        
+                    print(f"[Alert] Bus {bus.license_plate} is OFF_ROUTE. Distance from segment: {segment_distance:.2f} km")
+                else:
+                    # Bus is on route - resolve any active off-route alerts
+                    active_off_route_alerts = Alert.objects.filter(
+                        bus=bus, 
+                        alert_type='OFF_ROUTE', 
+                        is_resolved=False
+                    )
+                    if active_off_route_alerts.exists():
+                        active_off_route_alerts.update(is_resolved=True)
+                        print(f"[Alert] Bus {bus.license_plate} back on route. Alerts resolved.")
+            elif len(ordered_stops) == 1:
+                # Single stop - just check distance to that stop
+                single_stop = ordered_stops[0]
+                if single_stop.bus_stop and single_stop.bus_stop.location:
+                    distance = haversine(
+                        lat, lon, 
+                        single_stop.bus_stop.location.latitude, 
+                        single_stop.bus_stop.location.longitude
+                    )
+                    ALERT_DISTANCE_THRESHOLD_KM = 0.2
+                    if distance > ALERT_DISTANCE_THRESHOLD_KM:
                         Alert.objects.update_or_create(
                             bus=bus,
                             alert_type='OFF_ROUTE',
                             is_resolved=False,
                             defaults={
-                                'message': f'الباص {bus.license_plate} خارج المسار! المسافة: {segment_distance:.2f} كم. كان يجب أن يكون بين محطة "{prev_stop_name}" ومحطة "{next_stop_name}".',
+                                'message': f'الباص {bus.license_plate} بعيد عن المحطة الوحيدة "{single_stop.bus_stop.stop_name}" بمسافة {distance:.2f} كم.',
                                 'timestamp': timezone.now()
                             }
                         )
-                        print(f"[Alert] Bus {bus.license_plate} is OFF_ROUTE. Distance from segment: {segment_distance:.2f} km")
                     else:
-                        # Bus is on route - resolve any active off-route alerts
-                        active_off_route_alerts = Alert.objects.filter(
+                        Alert.objects.filter(
                             bus=bus, 
                             alert_type='OFF_ROUTE', 
                             is_resolved=False
-                        )
-                        if active_off_route_alerts.exists():
-                            active_off_route_alerts.update(is_resolved=True)
-                            print(f"[Alert] Bus {bus.license_plate} back on route. Alerts resolved.")
-                elif len(ordered_stops) == 1:
-                    # Single stop - just check distance to that stop
-                    single_stop = ordered_stops[0]
-                    if single_stop.bus_stop and single_stop.bus_stop.location:
-                        distance = haversine(
-                            lat, lon, 
-                            single_stop.bus_stop.location.latitude, 
-                            single_stop.bus_stop.location.longitude
-                        )
-                        ALERT_DISTANCE_THRESHOLD_KM = 0.5
-                        if distance > ALERT_DISTANCE_THRESHOLD_KM:
-                            Alert.objects.update_or_create(
-                                bus=bus,
-                                alert_type='OFF_ROUTE',
-                                is_resolved=False,
-                                defaults={
-                                    'message': f'الباص {bus.license_plate} بعيد عن المحطة الوحيدة "{single_stop.bus_stop.stop_name}" بمسافة {distance:.2f} كم.',
-                                    'timestamp': timezone.now()
-                                }
-                            )
-                        else:
-                            Alert.objects.filter(
-                                bus=bus, 
-                                alert_type='OFF_ROUTE', 
-                                is_resolved=False
-                            ).update(is_resolved=True)
+                        ).update(is_resolved=True)
         except Exception as e:
             # Log the error but don't fail the request
             print(f"Alert checking error: {e}")
@@ -1816,3 +2101,171 @@ def emergency_dispatch(request):
             'status': 'error',
             'error': str(e)
         }, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def apply_daily_allocations(request):
+    """
+    Apply daily allocations from n8n by assigning buses to routes.
+    Expected payload: { allocations: [{route_id, allocated_buses, rationale?}], ... }
+    """
+    data = request.data or {}
+    allocations = data.get('allocations') or []
+
+    if not isinstance(allocations, list) or not allocations:
+        return Response(
+            {'status': 'error', 'message': 'allocations مطلوبة ويجب أن تكون قائمة.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    targets = {}
+    for item in allocations:
+        if not isinstance(item, dict):
+            return Response(
+                {'status': 'error', 'message': 'كل عنصر في allocations يجب أن يكون كائن.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        route_id_raw = item.get('route_id')
+        allocated_raw = item.get('allocated_buses')
+        try:
+            route_id = int(route_id_raw)
+            allocated = int(allocated_raw)
+        except (TypeError, ValueError):
+            return Response(
+                {'status': 'error', 'message': 'route_id و allocated_buses يجب أن يكونا أرقامًا صحيحة.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if allocated < 0:
+            return Response(
+                {'status': 'error', 'message': 'allocated_buses لا يمكن أن يكون سالبًا.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        targets[route_id] = allocated
+
+    route_ids = list(targets.keys())
+    existing_routes = set(BusLine.objects.filter(route_id__in=route_ids).values_list('route_id', flat=True))
+    missing_routes = sorted(set(route_ids) - existing_routes)
+    if missing_routes:
+        for route_id in missing_routes:
+            targets.pop(route_id, None)
+        route_ids = list(targets.keys())
+        if not route_ids:
+            return Response(
+                {'status': 'error', 'message': 'route_id غير موجودة.', 'missing_routes': missing_routes},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    buses = list(Bus.objects.select_related('bus_line').order_by('bus_id'))
+    total_buses = len(buses)
+    if total_buses == 0:
+        return Response(
+            {'status': 'error', 'message': 'لا توجد باصات متاحة للتوزيع.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    minimum_allocated = math.ceil(total_buses * 0.9)
+    requested_total = sum(targets.values())
+    if requested_total < minimum_allocated:
+        deficit = minimum_allocated - requested_total
+        weights = {rid: max(1, targets[rid]) for rid in route_ids}
+        weight_total = sum(weights.values())
+        extras = {rid: (deficit * weights[rid]) // weight_total for rid in route_ids}
+
+        remaining = deficit - sum(extras.values())
+        for rid in sorted(route_ids, key=lambda x: weights[x], reverse=True):
+            if remaining <= 0:
+                break
+            extras[rid] += 1
+            remaining -= 1
+
+        for rid, extra in extras.items():
+            targets[rid] += extra
+
+    current_by_route = {route_id: [] for route_id in route_ids}
+    pool = []
+
+    for bus in buses:
+        if bus.bus_line_id in targets:
+            current_by_route[bus.bus_line_id].append(bus)
+        else:
+            pool.append(bus)
+
+    desired_assignments = {}
+    summary = {}
+
+    # Free surplus buses from over-allocated routes
+    for route_id in route_ids:
+        desired = targets[route_id]
+        assigned = current_by_route.get(route_id, [])
+        keep = assigned[:desired]
+        surplus = assigned[desired:]
+
+        for bus in keep:
+            desired_assignments[bus.bus_id] = route_id
+
+        if surplus:
+            pool.extend(surplus)
+
+        summary[route_id] = {
+            'requested': desired,
+            'kept': len(keep),
+            'assigned_from_pool': 0,
+        }
+
+    # Fill shortages from pool
+    for route_id in route_ids:
+        desired = targets[route_id]
+        current_count = sum(1 for v in desired_assignments.values() if v == route_id)
+        shortage = desired - current_count
+
+        if shortage <= 0:
+            continue
+
+        if len(pool) < shortage:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': 'عدد الباصات المتاحة أقل من المطلوب للتوزيع.',
+                    'available_buses': total_buses,
+                    'required_buses': sum(targets.values()),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        selected = pool[:shortage]
+        pool = pool[shortage:]
+        for bus in selected:
+            desired_assignments[bus.bus_id] = route_id
+
+        summary[route_id]['assigned_from_pool'] = len(selected)
+
+    # Remaining pool buses become unassigned
+    for bus in pool:
+        desired_assignments[bus.bus_id] = None
+
+    to_update = []
+    for bus in buses:
+        new_route_id = desired_assignments.get(bus.bus_id, bus.bus_line_id)
+        if bus.bus_line_id != new_route_id:
+            bus.bus_line_id = new_route_id
+            to_update.append(bus)
+
+    with transaction.atomic():
+        if to_update:
+            Bus.objects.bulk_update(to_update, ['bus_line'])
+
+    _invalidate_bus_cache()
+    _invalidate_driver_cache()
+
+    return Response(
+        {
+            'status': 'success',
+            'updated_buses': len(to_update),
+            'total_buses': total_buses,
+            'unassigned_buses': sum(1 for v in desired_assignments.values() if v is None),
+            'allocations_summary': summary,
+            'ignored_routes': missing_routes,
+        },
+        status=status.HTTP_200_OK,
+    )

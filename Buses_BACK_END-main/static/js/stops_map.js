@@ -31,6 +31,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let editingStopId = null;
     let stopToDeleteId = null;
     let currentMode = 'add'; // 'add' or 'edit'
+    let allStops = []; // Store all stops
+    let displayLimit = 50; // How many stops to show initially
 
     // Initialize
     fetchStops();
@@ -380,51 +382,71 @@ document.addEventListener('DOMContentLoaded', function () {
     // Fetch and Display Stops
     async function fetchStops() {
         try {
-            const response = await fetch('/api/bus-stops/');
+            // Increase limit if needed, but we'll paginate client-side anyway
+            const response = await fetch('/api/bus-stops/?limit=2000');
             const data = await response.json();
-            const stops = Array.isArray(data) ? data : data.results;
+            allStops = Array.isArray(data) ? data : data.results;
 
-            stopsTableBody.innerHTML = '';
-
-            if (stops && stops.length > 0) {
-                stops.forEach(stop => {
-                    // Handle routes - can be multiple routes per stop
-                    let routeDisplay = t('common.na', 'N/A');
-                    if (stop.routes && stop.routes.length > 0) {
-                        routeDisplay = stop.routes.map(r => r.route_name).join(', ');
-                    }
-                    
-                    const lat = stop.location ? stop.location.latitude : stop.latitude || 0;
-                    const lng = stop.location ? stop.location.longitude : stop.longitude || 0;
-                    
-                    const row = `
-                        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50" data-stop-id="${stop.stop_id}">
-                            <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">${stop.stop_name}</td>
-                            <td class="px-6 py-4 text-gray-600 dark:text-gray-300">${routeDisplay}</td>
-                            <td class="px-6 py-4 text-gray-600 dark:text-gray-300 font-mono text-sm">${lat.toFixed(4)}, ${lng.toFixed(4)}</td>
-                            <td class="px-6 py-4">
-                                <div class="flex flex-col items-center justify-center gap-2">
-                                    <button class="edit-btn text-primary hover:text-primary/80 transition-smooth" data-stop-id="${stop.stop_id}" title="${t('common.edit', 'Edit')}">
-                                        <span class="material-icons text-xl">edit_location</span>
-                                    </button>
-                                    <button class="delete-btn text-red-500 hover:text-red-400 transition-smooth" data-stop-id="${stop.stop_id}" title="${t('common.delete', 'Delete')}">
-                                        <span class="material-icons text-xl">delete</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                    stopsTableBody.innerHTML += row;
-                });
-
-                // Attach event listeners
-                attachRowEventListeners();
-            } else {
-                stopsTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-500">${t('stops.noStops', 'No stops currently')}</td></tr>`;
-            }
+            renderStopsTable();
         } catch (error) {
             console.error('Error fetching stops:', error);
             stopsTableBody.innerHTML = '<tr><td colspan="4" class="text-center py-8 text-red-500">خطأ في تحميل المحطات</td></tr>';
+        }
+    }
+
+    function renderStopsTable() {
+        stopsTableBody.innerHTML = '';
+        let htmlContent = '';
+
+        if (allStops && allStops.length > 0) {
+            const stopsToShow = allStops.slice(0, displayLimit);
+            stopsToShow.forEach(stop => {
+                // Handle routes - can be multiple routes per stop
+                let routeDisplay = t('common.na', 'N/A');
+                if (stop.routes && stop.routes.length > 0) {
+                    routeDisplay = stop.routes.map(r => r.route_name).join(', ');
+                }
+                
+                const lat = stop.location ? stop.location.latitude : stop.latitude || 0;
+                const lng = stop.location ? stop.location.longitude : stop.longitude || 0;
+                
+                htmlContent += `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50" data-stop-id="${stop.stop_id}">
+                        <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">${stop.stop_name}</td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-300">${routeDisplay}</td>
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-300 font-mono text-sm">${lat.toFixed(4)}, ${lng.toFixed(4)}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <button class="edit-btn text-primary hover:text-primary/80 transition-smooth" data-stop-id="${stop.stop_id}" title="${t('common.edit', 'Edit')}">
+                                    <span class="material-icons text-xl">edit_location</span>
+                                </button>
+                                <button class="delete-btn text-red-500 hover:text-red-400 transition-smooth" data-stop-id="${stop.stop_id}" title="${t('common.delete', 'Delete')}">
+                                    <span class="material-icons text-xl">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (allStops.length > displayLimit) {
+                htmlContent += `
+                    <tr id="load-more-row">
+                        <td colspan="4" class="text-center py-4">
+                            <button id="load-more-stops-btn" class="tanaqul-btn px-6 py-2 bg-[#2C3E50] text-white rounded-lg hover:bg-[#1A252F]">
+                                ${t('common.loadMore', 'عرض المزيد')} (${allStops.length - displayLimit} متبقي)
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            stopsTableBody.innerHTML = htmlContent;
+
+            // Attach event listeners
+            attachRowEventListeners();
+        } else {
+            stopsTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-500">${t('stops.noStops', 'No stops currently')}</td></tr>`;
         }
     }
 
@@ -445,6 +467,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 deleteModal.classList.remove('hidden');
             });
         });
+
+        // Load more button
+        const loadMoreBtn = document.getElementById('load-more-stops-btn');
+        if (loadMoreBtn) {
+            loadMoreBtn.addEventListener('click', function() {
+                displayLimit += 50;
+                renderStopsTable();
+            });
+        }
     }
 
     // Add Stop Button

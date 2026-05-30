@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
     const routesTableBody = document.querySelector('#routes-table-body');
     const addRouteToggleBtn = document.getElementById('add-route-toggle-btn');
     const deleteModal = document.getElementById('delete-modal');
@@ -40,7 +40,7 @@
     // Fetch all stops once
     async function fetchAllStops() {
         try {
-            const response = await fetch('/api/bus-stops/');
+            const response = await fetch('/api/bus-stops/?limit=2000');
             const data = await response.json();
             allStops = Array.isArray(data) ? data : data.results || [];
         } catch (error) {
@@ -481,6 +481,7 @@
             // First create the route
             const response = await fetch('/api/bus-lines/', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
                 body: JSON.stringify({ route_name: routeName, route_description: routeDescription })
             });
@@ -517,6 +518,7 @@
             // Update route info
             const response = await fetch(`/api/bus-lines/${routeId}/`, {
                 method: 'PUT',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
                 body: JSON.stringify({ route_name: newName, route_description: newDesc })
             });
@@ -544,6 +546,7 @@
             
             const response = await fetch(`/api/bus-lines/${routeId}/update-stops/`, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 
                     'Content-Type': 'application/json', 
                     'X-CSRFToken': getCsrfToken() 
@@ -570,6 +573,7 @@
         try {
             const response = await fetch(`/api/bus-lines/${routeId}/`, {
                 method: 'DELETE',
+                credentials: 'same-origin',
                 headers: { 'X-CSRFToken': getCsrfToken() }
             });
             if (!response.ok) throw new Error('Failed to delete route');
@@ -604,7 +608,7 @@
         }
     });
 
-    routesTableBody.addEventListener('click', (event) => {
+    routesTableBody.addEventListener('click', async (event) => {
         const target = event.target;
         const action = target.closest('[data-action]')?.dataset.action;
         const row = target.closest('tr');
@@ -712,6 +716,8 @@
 
         // Edit button
         if (target.closest('.edit-btn')) {
+            // Fetch fresh stops in case new ones were added in the Stops page
+            await fetchAllStops();
             editingRouteId = parseInt(routeId, 10);
             isAddingNewRoute = false;
             expandedRoutes.add(routeId);

@@ -1,0 +1,402 @@
+{
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\manage.py": {
+    "mtime": 1768558186.554516,
+    "ast_hash": "5f15d90d69d909c6c3aa556c66e09ac8",
+    "semantic_hash": "5f15d90d69d909c6c3aa556c66e09ac8"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\activate.py": {
+    "mtime": 1775390283.1374276,
+    "ast_hash": "7911a106cb6d805febb42c1ceff46bdf",
+    "semantic_hash": "7911a106cb6d805febb42c1ceff46bdf"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\activate_buses.py": {
+    "mtime": 1775390193.0084262,
+    "ast_hash": "63ccef795a206855a655a22f4e3043a5",
+    "semantic_hash": "63ccef795a206855a655a22f4e3043a5"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\add_drivers.py": {
+    "mtime": 1768558186.5174239,
+    "ast_hash": "e25c8062d50a1eafd0438233b79dd824",
+    "semantic_hash": "e25c8062d50a1eafd0438233b79dd824"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\add_lattakia_buses.py": {
+    "mtime": 1768558186.52643,
+    "ast_hash": "66e4a96ac0054a1cb4e6419260f88cf7",
+    "semantic_hash": "66e4a96ac0054a1cb4e6419260f88cf7"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\add_sample_data.py": {
+    "mtime": 1768558186.5299516,
+    "ast_hash": "4ede379d147096ab84b70adf547bff3e",
+    "semantic_hash": "4ede379d147096ab84b70adf547bff3e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\add_simple_data.py": {
+    "mtime": 1775389719.0657234,
+    "ast_hash": "843ed9a671aa2d49ce018f53c4bc58d4",
+    "semantic_hash": "843ed9a671aa2d49ce018f53c4bc58d4"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\check.py": {
+    "mtime": 1775390693.723885,
+    "ast_hash": "d4adafff967265194700e8f4dc78ddcc",
+    "semantic_hash": "d4adafff967265194700e8f4dc78ddcc"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\check_database.py": {
+    "mtime": 1768558186.5349555,
+    "ast_hash": "c987a7b34486e992ea614816f33f7c24",
+    "semantic_hash": "c987a7b34486e992ea614816f33f7c24"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\check_drivers.py": {
+    "mtime": 1768558186.5384755,
+    "ast_hash": "164a86e252479e50488eef5dd382040d",
+    "semantic_hash": "164a86e252479e50488eef5dd382040d"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\create_demo_driver.py": {
+    "mtime": 1769196204.6300762,
+    "ast_hash": "100db47ebcdcc05ff6b9bf0e5c2034da",
+    "semantic_hash": "100db47ebcdcc05ff6b9bf0e5c2034da"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\demo_bus_movement.py": {
+    "mtime": 1779179772.6209834,
+    "ast_hash": "164fc08a748b67539cf8d4ac024f1c9d",
+    "semantic_hash": "164fc08a748b67539cf8d4ac024f1c9d"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\demo_route_test.py": {
+    "mtime": 1779180098.1076405,
+    "ast_hash": "0fa7b9d5d73d40b0c97226333830e90b",
+    "semantic_hash": "0fa7b9d5d73d40b0c97226333830e90b"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\generate_logs.py": {
+    "mtime": 1775240503.3543181,
+    "ast_hash": "974dd9b5323f51cf61232b065e75f58b",
+    "semantic_hash": "974dd9b5323f51cf61232b065e75f58b"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\generate_realistic_700_active_dataset.py": {
+    "mtime": 1776161848.9457302,
+    "ast_hash": "fd43936368de5491b1269cae3d96083f",
+    "semantic_hash": "fd43936368de5491b1269cae3d96083f"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\generate_test_data.py": {
+    "mtime": 1775387382.3312175,
+    "ast_hash": "c97efd4dd081db481db113977c9efd6e",
+    "semantic_hash": "c97efd4dd081db481db113977c9efd6e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\listen_websocket.py": {
+    "mtime": 1768558186.5510106,
+    "ast_hash": "7d13b052c860c403da85b7334b449f4d",
+    "semantic_hash": "7d13b052c860c403da85b7334b449f4d"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\monitor_websocket.py": {
+    "mtime": 1768558186.5580397,
+    "ast_hash": "d204e2286c222c180a90c6da6482643f",
+    "semantic_hash": "d204e2286c222c180a90c6da6482643f"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\populate_database.py": {
+    "mtime": 1768558186.5620472,
+    "ast_hash": "f84e6935031fb73dea35c1a0355e9abf",
+    "semantic_hash": "f84e6935031fb73dea35c1a0355e9abf"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\setup_all.py": {
+    "mtime": 1775390836.2794402,
+    "ast_hash": "5ea9713db63f9e809d8f24d50b5d7c43",
+    "semantic_hash": "5ea9713db63f9e809d8f24d50b5d7c43"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\setup_line_stops.py": {
+    "mtime": 1768558186.5735834,
+    "ast_hash": "83782100b5c753feba81093d74632888",
+    "semantic_hash": "83782100b5c753feba81093d74632888"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\setup_realistic.py": {
+    "mtime": 1775390913.2931595,
+    "ast_hash": "4be4cb16fbbc0d0e670736d19ed656ba",
+    "semantic_hash": "4be4cb16fbbc0d0e670736d19ed656ba"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\setup_test2_bus1234.py": {
+    "mtime": 1769196576.3307414,
+    "ast_hash": "aeb003de5359be44a60176d2b387b3bc",
+    "semantic_hash": "aeb003de5359be44a60176d2b387b3bc"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\show_bus_ids.py": {
+    "mtime": 1768558186.5770822,
+    "ast_hash": "f46a79672c3e2b8824ed4c416072a338",
+    "semantic_hash": "f46a79672c3e2b8824ed4c416072a338"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\test_api_active.py": {
+    "mtime": 1768558186.5851002,
+    "ast_hash": "4af28d58cfba71894750fe8eb3927b20",
+    "semantic_hash": "4af28d58cfba71894750fe8eb3927b20"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\test_sql_connection.py": {
+    "mtime": 1768558186.5886219,
+    "ast_hash": "0c2a62b1caa4b3c6ed7e8e1e78647ecb",
+    "semantic_hash": "0c2a62b1caa4b3c6ed7e8e1e78647ecb"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\test_sql_connection_enhanced.py": {
+    "mtime": 1768558186.5926292,
+    "ast_hash": "370e3c06acca125a9b3d548aed1a9262",
+    "semantic_hash": "370e3c06acca125a9b3d548aed1a9262"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\BusTrackingSystem\\asgi.py": {
+    "mtime": 1768558186.6031535,
+    "ast_hash": "f16e5452b39bd17fc168bf024fbd4972",
+    "semantic_hash": "f16e5452b39bd17fc168bf024fbd4972"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\BusTrackingSystem\\settings.py": {
+    "mtime": 1775241434.0134573,
+    "ast_hash": "084157dd61f56c8ce260f7cc689a55df",
+    "semantic_hash": "084157dd61f56c8ce260f7cc689a55df"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\BusTrackingSystem\\urls.py": {
+    "mtime": 1768558186.611679,
+    "ast_hash": "eea2e6338f7ddc12f726cd2ac375367f",
+    "semantic_hash": "eea2e6338f7ddc12f726cd2ac375367f"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\BusTrackingSystem\\wsgi.py": {
+    "mtime": 1768558186.614681,
+    "ast_hash": "02acd638b5225e43a7fd74987b0974fb",
+    "semantic_hash": "02acd638b5225e43a7fd74987b0974fb"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\BusTrackingSystem\\__init__.py": {
+    "mtime": 1768558186.6001523,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\admin.py": {
+    "mtime": 1776176171.8447733,
+    "ast_hash": "893a8fd53d0d8731618d85937bbcd62d",
+    "semantic_hash": "893a8fd53d0d8731618d85937bbcd62d"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\apps.py": {
+    "mtime": 1768558186.6317434,
+    "ast_hash": "bd3a1468247518703d5ff794f6001007",
+    "semantic_hash": "bd3a1468247518703d5ff794f6001007"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\consumers.py": {
+    "mtime": 1768558186.6357453,
+    "ast_hash": "39bbe0bedf597cf241156fb33e284537",
+    "semantic_hash": "39bbe0bedf597cf241156fb33e284537"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\frontend_views.py": {
+    "mtime": 1778953952.5919204,
+    "ast_hash": "675343e4e75736bb98e0ebf3dc8d746d",
+    "semantic_hash": "675343e4e75736bb98e0ebf3dc8d746d"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\middleware.py": {
+    "mtime": 1769195041.0979695,
+    "ast_hash": "6cc3a48b007bb03d40bd82966b8a7b62",
+    "semantic_hash": "6cc3a48b007bb03d40bd82966b8a7b62"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\models.py": {
+    "mtime": 1776176171.4823847,
+    "ast_hash": "4a8b446df5dda9a1da010de3ee79c76c",
+    "semantic_hash": "4a8b446df5dda9a1da010de3ee79c76c"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\routing.py": {
+    "mtime": 1768558186.6467748,
+    "ast_hash": "a076165ce2174759261f30a3c556461a",
+    "semantic_hash": "a076165ce2174759261f30a3c556461a"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\serializers.py": {
+    "mtime": 1778954899.8672981,
+    "ast_hash": "e2046be241d7a2edefd8d09a60ebbf83",
+    "semantic_hash": "e2046be241d7a2edefd8d09a60ebbf83"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\tests.py": {
+    "mtime": 1779464646.4449146,
+    "ast_hash": "651e7a929c608b03b980aab4d85c6270",
+    "semantic_hash": "651e7a929c608b03b980aab4d85c6270"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\urls.py": {
+    "mtime": 1779177925.6656873,
+    "ast_hash": "d984406d82f4140a0d288bd685fcb53b",
+    "semantic_hash": "d984406d82f4140a0d288bd685fcb53b"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\views.py": {
+    "mtime": 1779464591.2774577,
+    "ast_hash": "842d3c197d70e3ec7c45148e9d9e6f62",
+    "semantic_hash": "842d3c197d70e3ec7c45148e9d9e6f62"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\__init__.py": {
+    "mtime": 1768558186.6242113,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\management\\__init__.py": {
+    "mtime": 1768558186.6733584,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\management\\commands\\monitor_inactive_buses.py": {
+    "mtime": 1768558186.6848774,
+    "ast_hash": "642b305292680052ff53f84fe59c2648",
+    "semantic_hash": "642b305292680052ff53f84fe59c2648"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\management\\commands\\__init__.py": {
+    "mtime": 1768558186.681881,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0001_initial.py": {
+    "mtime": 1768558186.696913,
+    "ast_hash": "3355454766d37c5a6e0fc340f16af98b",
+    "semantic_hash": "3355454766d37c5a6e0fc340f16af98b"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0002_driver.py": {
+    "mtime": 1768558186.7009459,
+    "ast_hash": "d5cc4240c2b2863ec73b54d09d989dbc",
+    "semantic_hash": "d5cc4240c2b2863ec73b54d09d989dbc"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0003_alter_driver_license_number.py": {
+    "mtime": 1768558186.7049308,
+    "ast_hash": "a1e085a9641a7ddeefe095da5c42d214",
+    "semantic_hash": "a1e085a9641a7ddeefe095da5c42d214"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0004_alter_buslinestop_options_and_more.py": {
+    "mtime": 1768558186.7084506,
+    "ast_hash": "878ad847701642dfe8259d95ea8f8045",
+    "semantic_hash": "878ad847701642dfe8259d95ea8f8045"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0005_complaint.py": {
+    "mtime": 1768558186.712458,
+    "ast_hash": "8cbc604a981f8b0759d7ee41f8007dac",
+    "semantic_hash": "8cbc604a981f8b0759d7ee41f8007dac"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0006_driveraccesskey.py": {
+    "mtime": 1768558186.71646,
+    "ast_hash": "d45c41b69f1cddbca759b5cab4eafeb0",
+    "semantic_hash": "d45c41b69f1cddbca759b5cab4eafeb0"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0007_driveraccesskey_expiry.py": {
+    "mtime": 1768558186.7199855,
+    "ast_hash": "7ca97f53aebd92ef318983f95d072c3f",
+    "semantic_hash": "7ca97f53aebd92ef318983f95d072c3f"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0008_alter_busstop_location.py": {
+    "mtime": 1768570927.2575371,
+    "ast_hash": "9bb3b2ce03fd5931deb280bd956c2977",
+    "semantic_hash": "9bb3b2ce03fd5931deb280bd956c2977"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0009_alter_buslinestop_unique_together_and_more.py": {
+    "mtime": 1776173055.7193813,
+    "ast_hash": "84a49f8b3eec5dd540c027d91688ea55",
+    "semantic_hash": "84a49f8b3eec5dd540c027d91688ea55"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\0010_alert_bus_trackin_bus_id_499557_idx_and_more.py": {
+    "mtime": 1776174502.9580197,
+    "ast_hash": "1d26b6242a3b9e548e7c24b8fc36da33",
+    "semantic_hash": "1d26b6242a3b9e548e7c24b8fc36da33"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\bus_tracking\\migrations\\__init__.py": {
+    "mtime": 1768558186.7239854,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\README.md": {
+    "mtime": 1768558186.4833426,
+    "ast_hash": "522192e64a591e51e155a70928aaa253",
+    "semantic_hash": "522192e64a591e51e155a70928aaa253"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\requirements.txt": {
+    "mtime": 1768558186.5650475,
+    "ast_hash": "49857701aec33d1ff2f16ac9ac2fb942",
+    "semantic_hash": "49857701aec33d1ff2f16ac9ac2fb942"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\BUS_LINE_STOPS_README.md": {
+    "mtime": 1768558186.4748154,
+    "ast_hash": "1cdec6867e4942f90df8e9a5eaf68982",
+    "semantic_hash": "1cdec6867e4942f90df8e9a5eaf68982"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\BUS_MOVEMENT_GUIDE.md": {
+    "mtime": 1768558186.478333,
+    "ast_hash": "98ba7caf2f177934fdfaf2100854d1f5",
+    "semantic_hash": "98ba7caf2f177934fdfaf2100854d1f5"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\DEMO_README.md": {
+    "mtime": 1769193625.2142396,
+    "ast_hash": "cd1795e08d76a7dfe2f0f51694d858e1",
+    "semantic_hash": "cd1795e08d76a7dfe2f0f51694d858e1"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\README_TEST_DATA.md": {
+    "mtime": 1775387397.6602962,
+    "ast_hash": "8c20e5eb4f0b14bce67d3c0d428d8160",
+    "semantic_hash": "8c20e5eb4f0b14bce67d3c0d428d8160"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\requirements_simple.txt": {
+    "mtime": 1768558186.569578,
+    "ast_hash": "86dfe4530d76cde2fb807696b9cee0f7",
+    "semantic_hash": "86dfe4530d76cde2fb807696b9cee0f7"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\SQL_SERVER_QUICKSTART.md": {
+    "mtime": 1768558186.4938655,
+    "ast_hash": "5a19025eb5aa10f67e0fb6b7451c6688",
+    "semantic_hash": "5a19025eb5aa10f67e0fb6b7451c6688"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\archive\\SQL_SERVER_SETUP.md": {
+    "mtime": 1768558186.4973824,
+    "ast_hash": "a5de18c6a87cd34e8d61479f5d10b135",
+    "semantic_hash": "a5de18c6a87cd34e8d61479f5d10b135"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\admin_dashboard.html": {
+    "mtime": 1778953952.5996902,
+    "ast_hash": "75db2384d38b0b73891e5a9815b1f53e",
+    "semantic_hash": "75db2384d38b0b73891e5a9815b1f53e"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\dashboard_content.html": {
+    "mtime": 1776177826.714985,
+    "ast_hash": "50853e5e790eb7040766c83d3582dffd",
+    "semantic_hash": "50853e5e790eb7040766c83d3582dffd"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\dashboard_test.html": {
+    "mtime": 1768558191.2878006,
+    "ast_hash": "0618ae8a411bbb4d06aedc35710b1b40",
+    "semantic_hash": "0618ae8a411bbb4d06aedc35710b1b40"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\manage_buses.html": {
+    "mtime": 1768558191.2918148,
+    "ast_hash": "702f3d72d92f3888e8f546dc676fe598",
+    "semantic_hash": "702f3d72d92f3888e8f546dc676fe598"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\manage_complaints.html": {
+    "mtime": 1768558191.2958133,
+    "ast_hash": "606d8acfe3107336b8532ad6c1f614e5",
+    "semantic_hash": "606d8acfe3107336b8532ad6c1f614e5"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\manage_drivers.html": {
+    "mtime": 1768558191.3003392,
+    "ast_hash": "2d2f34a88693c2d708346edf521500f4",
+    "semantic_hash": "2d2f34a88693c2d708346edf521500f4"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\manage_routes.html": {
+    "mtime": 1768558191.3053377,
+    "ast_hash": "c657c11394cd57e7ab8db9cf9428d39f",
+    "semantic_hash": "c657c11394cd57e7ab8db9cf9428d39f"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\manage_stops.html": {
+    "mtime": 1768558191.3098593,
+    "ast_hash": "4f68176edd69c2f82a7cf868eccc20c4",
+    "semantic_hash": "4f68176edd69c2f82a7cf868eccc20c4"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\reports.html": {
+    "mtime": 1779185671.2525222,
+    "ast_hash": "d760c218b61809f856ce1895bf2a06e6",
+    "semantic_hash": "d760c218b61809f856ce1895bf2a06e6"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\route_detail.html": {
+    "mtime": 1768558191.3138585,
+    "ast_hash": "9475d672f90775bdce5f4e96fcc48b73",
+    "semantic_hash": "9475d672f90775bdce5f4e96fcc48b73"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\test_map.html": {
+    "mtime": 1768558191.317387,
+    "ast_hash": "4f6f692ff836e46576e2fdedbec0f136",
+    "semantic_hash": "4f6f692ff836e46576e2fdedbec0f136"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\websocket_test.html": {
+    "mtime": 1768558191.321395,
+    "ast_hash": "8c881a60248c547d8427f04a92031c91",
+    "semantic_hash": "8c881a60248c547d8427f04a92031c91"
+  },
+  "D:\\edit26.12.2025-main\\Buses_BACK_END-main\\templates\\registration\\login.html": {
+    "mtime": 1768558191.330919,
+    "ast_hash": "a5cb4932853ae18a96a671dad7009d20",
+    "semantic_hash": "a5cb4932853ae18a96a671dad7009d20"
+  }
+}

@@ -1,0 +1,662 @@
+{% extends 'admin_dashboard.html' %}
+{% load static %}
+
+{% block content %}
+<div class="space-y-6" id="reports-root">
+    <div class="report-hero tanaqul-card p-6 md:p-8 appear-up" style="--delay: 0s;">
+        <div class="report-hero-glow"></div>
+        <div class="report-hero-grid">
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="report-hero-icon">
+                        <img src="{% static 'icons/report.svg' %}" alt="" class="icon-24 icon-white" />
+                    </div>
+                    <div>
+                        <p class="text-white/70 text-sm">لوحة تقارير الأسطول</p>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">تقرير التشغيل اليومي</h2>
+                    </div>
+                </div>
+                <p class="text-white/80 max-w-2xl leading-relaxed">
+                    ملخص شامل لأداء الخطوط، عدد المحطات، وتوزيع الحافلات على المسارات مع إبراز المناطق ذات الضغط العالي.
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="report-chip">آخر تحديث: <span id="report-updated-at">--</span></span>
+                    <span class="report-chip report-chip-outline">النسبة المستهدفة للتوزيع: 90%</span>
+                </div>
+            </div>
+            <div class="report-hero-metrics">
+                <div class="report-hero-metric">
+                    <span class="text-sm text-white/70">إجمالي الحافلات</span>
+                    <span class="text-3xl font-bold text-white" id="hero-total-buses">--</span>
+                </div>
+                <div class="report-hero-metric">
+                    <span class="text-sm text-white/70">نسبة التوزيع</span>
+                    <span class="text-3xl font-bold text-white" id="hero-allocation-rate">--</span>
+                </div>
+                <button id="report-refresh-btn" class="report-refresh-btn" type="button">
+                    <span class="material-icons">refresh</span>
+                    تحديث البيانات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-summary-grid">
+        <div class="report-summary-card appear-up" style="--delay: 0.05s;">
+            <p class="report-summary-title">مسافة اليوم</p>
+            <p class="report-summary-value" id="report-kpi-distance-day">--</p>
+            <p class="report-summary-sub">إجمالي الأسطول</p>
+        </div>
+        <div class="report-summary-card appear-up" style="--delay: 0.1s;">
+            <p class="report-summary-title">مسافة الأسبوع</p>
+            <p class="report-summary-value" id="report-kpi-distance-week">--</p>
+            <p class="report-summary-sub">إجمالي الأسطول</p>
+        </div>
+        <div class="report-summary-card appear-up" style="--delay: 0.15s;">
+            <p class="report-summary-title">مسافة الشهر</p>
+            <p class="report-summary-value" id="report-kpi-distance-month">--</p>
+            <p class="report-summary-sub">إجمالي الأسطول</p>
+        </div>
+        <div class="report-summary-card appear-up" style="--delay: 0.2s;">
+            <p class="report-summary-title">تردد اليوم</p>
+            <p class="report-summary-value" id="report-kpi-headway-day">--</p>
+            <p class="report-summary-sub">متوسط مرور الحافلات</p>
+        </div>
+        <div class="report-summary-card appear-up" style="--delay: 0.25s;">
+            <p class="report-summary-title">تردد الأسبوع</p>
+            <p class="report-summary-value" id="report-kpi-headway-week">--</p>
+            <p class="report-summary-sub">متوسط مرور الحافلات</p>
+        </div>
+        <div class="report-summary-card appear-up" style="--delay: 0.3s;">
+            <p class="report-summary-title">تردد الشهر</p>
+            <p class="report-summary-value" id="report-kpi-headway-month">--</p>
+            <p class="report-summary-sub">متوسط مرور الحافلات</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6" id="report-kpi-grid">
+        <div class="report-kpi-card loading shimmer"></div>
+        <div class="report-kpi-card loading shimmer"></div>
+        <div class="report-kpi-card loading shimmer"></div>
+        <div class="report-kpi-card loading shimmer"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="tanaqul-card p-6 appear-up" style="--delay: 0.1s;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">أفضل المسارات توزيعاً</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">أعلى الخطوط من حيث عدد الحافلات المخصصة</p>
+                </div>
+                <div class="report-badge">حسب الحافلات</div>
+            </div>
+            <div id="report-top-routes" class="space-y-4"></div>
+        </div>
+
+        <div class="tanaqul-card p-6 appear-up" style="--delay: 0.2s;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">كثافة المحطات</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">المسارات الأعلى من حيث عدد المحطات</p>
+                </div>
+                <div class="report-badge report-badge-alt">حسب المحطات</div>
+            </div>
+            <div id="report-top-stops" class="space-y-4"></div>
+        </div>
+
+        <div class="tanaqul-card p-6 appear-up" style="--delay: 0.3s;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">مؤشرات سريعة</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">نقاط القوة والفرص</p>
+                </div>
+            </div>
+            <div id="report-insights" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <div class="tanaqul-card p-6 appear-up" style="--delay: 0.4s;">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">تفاصيل المسارات</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">نظرة تفصيلية على التوزيع والمحطات لكل مسار</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button id="report-routes-toggle" class="report-section-toggle" type="button" aria-expanded="false">
+                    <span class="material-icons text-[18px] transition-transform duration-200" data-toggle-icon>expand_more</span>
+                    <span data-toggle-label>عرض الجدول</span>
+                </button>
+                <button id="report-export-btn" class="report-export-btn" type="button">
+                    <span class="material-icons">download</span>
+                    تصدير CSV
+                </button>
+            </div>
+        </div>
+        <div id="report-routes-panel" class="report-collapsible hidden mt-4 relative">
+            <div class="overflow-x-auto custom-scrollbar" id="report-table-wrapper">
+                <table class="w-full min-w-[720px]">
+                    <thead class="bg-[#F5F7FA] dark:bg-[#1A252F]">
+                        <tr>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">رقم الخط</th>
+                            <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">اسم المسار</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">المحطات</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">الحافلات</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">باص لكل محطة</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-table-body" class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-[#34495E]"></tbody>
+                </table>
+            </div>
+            <div id="report-routes-loading" class="report-loading-overlay hidden">
+                <div class="report-loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div class="tanaqul-card p-6 appear-up" style="--delay: 0.5s;">
+            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">المسافة الفعلية المقطوعة</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">إجمالي ما قطعه كل باص حسب الفترة المحددة</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="report-distance-toggle" class="report-section-toggle" type="button" aria-expanded="false">
+                        <span class="material-icons text-[18px] transition-transform duration-200" data-toggle-icon>expand_more</span>
+                        <span data-toggle-label>عرض الجدول</span>
+                    </button>
+                    <button id="report-distance-export-btn" class="report-export-btn report-export-small" type="button">
+                        <span class="material-icons">download</span>
+                        تصدير CSV
+                    </button>
+                    <div class="report-period-switch" id="report-distance-period">
+                        <button type="button" class="report-period-btn is-active" data-period="day">يومي</button>
+                        <button type="button" class="report-period-btn" data-period="week">أسبوعي</button>
+                        <button type="button" class="report-period-btn" data-period="month">شهري</button>
+                    </div>
+                </div>
+            </div>
+            <div id="report-distance-panel" class="report-collapsible hidden mt-4 space-y-4 relative">
+                <div class="report-mini-kpis">
+                    <div>
+                        <p class="text-xs text-gray-500">إجمالي المسافة</p>
+                        <p class="text-lg font-bold text-[#2C3E50] dark:text-white" id="report-distance-total">--</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">عدد الحافلات</p>
+                        <p class="text-lg font-bold text-[#2C3E50] dark:text-white" id="report-distance-count">--</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full min-w-[520px]">
+                        <thead class="bg-[#F5F7FA] dark:bg-[#1A252F]">
+                            <tr>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">الباص</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">المسار</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">المسافة (كم)</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">نقاط GPS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-distance-body" class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-[#34495E]"></tbody>
+                    </table>
+                </div>
+                    <div id="report-distance-loading" class="report-loading-overlay hidden">
+                        <div class="report-loading-spinner"></div>
+                    </div>
+            </div>
+        </div>
+
+        <div class="tanaqul-card p-6 appear-up" style="--delay: 0.6s;">
+            <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2C3E50] dark:text-white">تردد المرور على المحطات</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">متوسط الزمن بين مرور حافلتين لكل محطة ضمن الخط</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="report-frequency-toggle" class="report-section-toggle" type="button" aria-expanded="false">
+                        <span class="material-icons text-[18px] transition-transform duration-200" data-toggle-icon>expand_more</span>
+                        <span data-toggle-label>عرض الجدول</span>
+                    </button>
+                    <button id="report-frequency-export-btn" class="report-export-btn report-export-small" type="button">
+                        <span class="material-icons">download</span>
+                        تصدير CSV
+                    </button>
+                    <div class="report-period-switch" id="report-frequency-period">
+                        <button type="button" class="report-period-btn is-active" data-period="day">يومي</button>
+                        <button type="button" class="report-period-btn" data-period="week">أسبوعي</button>
+                        <button type="button" class="report-period-btn" data-period="month">شهري</button>
+                    </div>
+                </div>
+            </div>
+            <div id="report-frequency-panel" class="report-collapsible hidden mt-4 space-y-4 relative">
+                <div class="report-mini-kpis">
+                    <div>
+                        <p class="text-xs text-gray-500">متوسط التردد العام</p>
+                        <p class="text-lg font-bold text-[#2C3E50] dark:text-white" id="report-frequency-average">--</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">عدد المحطات</p>
+                        <p class="text-lg font-bold text-[#2C3E50] dark:text-white" id="report-frequency-count">--</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full min-w-[560px]">
+                        <thead class="bg-[#F5F7FA] dark:bg-[#1A252F]">
+                            <tr>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">المسار</th>
+                                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">المحطة</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">متوسط التردد</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide">عدد المرور</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-frequency-body" class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-[#34495E]"></tbody>
+                    </table>
+                </div>
+                    <div id="report-frequency-loading" class="report-loading-overlay hidden">
+                        <div class="report-loading-spinner"></div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reports-error" class="hidden tanaqul-card p-6 border border-red-200 bg-red-50 text-red-700">
+        حدث خطأ أثناء تحميل التقارير. الرجاء المحاولة لاحقاً.
+    </div>
+</div>
+
+<style>
+    .report-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 55%, #f59e0b 100%);
+        color: white;
+    }
+
+    .report-hero::before {
+        content: "";
+        position: absolute;
+        inset: -40% 30% auto -20%;
+        width: 60%;
+        height: 180%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+        opacity: 0.6;
+        transform: rotate(-12deg);
+    }
+
+    .report-hero-glow {
+        position: absolute;
+        bottom: -120px;
+        right: -80px;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent 65%);
+        opacity: 0.7;
+    }
+
+    .report-hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+        align-items: center;
+    }
+
+    .report-hero-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .report-hero-metrics {
+        display: grid;
+        gap: 12px;
+        justify-items: start;
+    }
+
+    .report-hero-metric {
+        background: rgba(255, 255, 255, 0.16);
+        padding: 12px 16px;
+        border-radius: 12px;
+        backdrop-filter: blur(8px);
+    }
+
+    .report-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .report-chip-outline {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .report-refresh-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.2);
+        color: white;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .report-refresh-btn:hover {
+        background: rgba(15, 23, 42, 0.35);
+        transform: translateY(-1px);
+    }
+
+    .report-section-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(44, 62, 80, 0.12);
+        background: #ffffff;
+        color: #2C3E50;
+        font-weight: 700;
+        transition: all 0.2s ease;
+    }
+
+    .dark .report-section-toggle {
+        background: #1A252F;
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .report-section-toggle:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(44, 62, 80, 0.08);
+    }
+
+    .report-collapsible {
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: max-height 0.35s ease, opacity 0.22s ease, transform 0.35s ease;
+        will-change: max-height, opacity, transform;
+    }
+
+    .report-collapsible.is-open {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .report-loading-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.65);
+        backdrop-filter: blur(2px);
+        z-index: 10;
+    }
+
+    .report-loading-overlay.hidden {
+        display: none;
+    }
+
+    .dark .report-loading-overlay {
+        background: rgba(26, 37, 47, 0.72);
+    }
+
+    .report-loading-spinner {
+        width: 34px;
+        height: 34px;
+        border-radius: 9999px;
+        border: 3px solid rgba(44, 62, 80, 0.18);
+        border-top-color: #0ea5e9;
+        animation: report-spin 0.8s linear infinite;
+    }
+
+    .dark .report-loading-spinner {
+        border-color: rgba(255, 255, 255, 0.18);
+        border-top-color: #7dd3fc;
+    }
+
+    @keyframes report-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .report-summary-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .report-summary-card {
+        background: white;
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .report-summary-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #6B7280;
+    }
+
+    .report-summary-value {
+        margin-top: 6px;
+        font-size: 22px;
+        font-weight: 700;
+        color: #2C3E50;
+    }
+
+    .report-summary-sub {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #9CA3AF;
+    }
+
+    .dark .report-summary-card {
+        background: #34495E;
+    }
+
+    .dark .report-summary-title,
+    .dark .report-summary-sub {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .dark .report-summary-value {
+        color: white;
+    }
+
+    .report-kpi-card {
+        min-height: 130px;
+        border-radius: 16px;
+        background: white;
+        padding: 20px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .dark .report-kpi-card {
+        background: #34495E;
+    }
+
+    .report-kpi-card.loading {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+        animation: shimmer 1.4s infinite;
+    }
+
+    .report-badge {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f766e;
+        background: rgba(13, 148, 136, 0.12);
+    }
+
+    .report-badge-alt {
+        color: #b45309;
+        background: rgba(245, 158, 11, 0.15);
+    }
+
+    .report-bar {
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.2);
+        overflow: hidden;
+    }
+
+    .report-bar span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0ea5e9, #14b8a6);
+    }
+
+    .report-bar.warn span {
+        background: linear-gradient(90deg, #f97316, #facc15);
+    }
+
+    .report-export-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-weight: 600;
+        color: #2C3E50;
+        background: rgba(44, 62, 80, 0.1);
+        transition: all 0.2s ease;
+    }
+
+    .report-export-small {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .report-export-btn:hover {
+        background: rgba(44, 62, 80, 0.2);
+        transform: translateY(-1px);
+    }
+
+    .report-period-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: #F3F4F6;
+    }
+
+    .report-period-btn {
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6B7280;
+        transition: all 0.2s ease;
+    }
+
+    .report-period-btn.is-active {
+        background: #0f766e;
+        color: white;
+    }
+
+    .report-mini-kpis {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .dark .report-period-switch {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dark .report-period-btn {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .dark .report-period-btn.is-active {
+        background: rgba(15, 118, 110, 0.8);
+        color: white;
+    }
+
+    .report-status-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .report-status-good {
+        background: rgba(16, 185, 129, 0.15);
+        color: #059669;
+    }
+
+    .report-status-warn {
+        background: rgba(245, 158, 11, 0.15);
+        color: #b45309;
+    }
+
+    .report-status-low {
+        background: rgba(239, 68, 68, 0.15);
+        color: #dc2626;
+    }
+
+    .appear-up {
+        opacity: 0;
+        animation: appearUp 0.7s ease-out forwards;
+        animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes appearUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+        100% {
+            transform: translateX(100%);
+        }
+    }
+</style>
+
+<script src="{% static 'js/reports.js' %}"></script>
+{% endblock content %}

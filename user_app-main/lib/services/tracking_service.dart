@@ -116,7 +116,14 @@ class TrackingService {
     }
 
     try {
-      final wsUrl = AppConfig.websocketUrl;
+      final String baseWsUrl = AppConfig.websocketUrl;
+      final String token = AppConfig.authToken;
+      
+      // Append token as query parameter for backend authentication
+      final wsUrl = baseWsUrl.contains('?') 
+          ? '$baseWsUrl&token=$token' 
+          : '$baseWsUrl?token=$token';
+          
       debugPrint('[WebSocket] Connecting to $wsUrl');
 
       // بناء اتصال WebSocket آمن (wss://)

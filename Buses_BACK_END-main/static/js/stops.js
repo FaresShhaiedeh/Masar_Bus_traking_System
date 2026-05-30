@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     async function fetchStops() {
         try {
-            const response = await fetch('/api/bus-stops/');
+            const response = await fetch('/api/bus-stops/?limit=2000');
             if (!response.ok) throw new Error('Failed to fetch stops');
             const data = await response.json();
             const stops = Array.isArray(data) ? data : data.results;

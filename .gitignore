@@ -104,8 +104,16 @@ Runner/GeneratedPluginRegistrant.*
 .history/
 
 # Environment files (keep .env.example, ignore actual .env)
+# Recursive: catches .env in any subdirectory (backend, driver app, etc.)
 .env
+**/.env
 !.env.example
+!**/.env.example
+
+# Android signing keystores – NEVER commit these
+*.jks
+**/*.jks
+upload-keystore.jks
 
 # OS
 .DS_Store
